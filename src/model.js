@@ -69,6 +69,7 @@ const Model = (() => {
       const sys = { id: +id, x: num(s.coordinate.x), y: num(s.coordinate.y), n: R(s.name), o: owner === null ? null : +owner, l: lanes, st: s.star_class || '', sb: sbLevel ? String(sbLevel).replace('starbase_level_', '') : null };
       if (main) { const nm = (o, pre) => tally(Object.values(o || {}).filter(v => typeof v === 'string').map(v => name(pre, v))); const m = nm(main.modules, 'sm_'), b = nm(main.buildings, 'sm_'); if (m.length) sys.sm = m; if (b.length) sys.sbb = b; }
       if (occ !== undefined && occ !== owner) sys.occ = +occ;
+      if (s.ideology !== undefined && s.ideology !== NONE && isNum(+s.ideology)) sys.io = +s.ideology;
       if (more.length) sys.ex = more; if (ws.length) sys.ws = ws;
       const inh = asArr(s.inhibitor_owners).map(Number); if (inh.length) sys.inh = inh;
       const cl = asArr(s.claims).filter(q => q && q.owner !== undefined).map(q => [+q.owner, num(q.claims)]); if (cl.length) sys.cl = cl;
@@ -97,7 +98,7 @@ const Model = (() => {
     const WN = { policy: (k, of) => `정책 ${label('policy_' + of)}: ${label(k)}`, trad: k => (/_finish$/.test(k) ? `${label(k.replace(/_finish$/, ''))} 전통 완성` : `전통: ${label(k)}`), perk: k => `승격 특전: ${label(k)}`, civic: k => `사회 제도: ${label(k)}`, tech: k => `기술: ${label(k)}`, relic: k => `유물: ${label(k)}`, mega: k => `거대 구조물: ${label(k)}`, agenda: k => `평의회 의제: ${agenda(k)}`, edict: k => `칙령: ${label('edict_' + k)}`, fed: () => '연방 의장국 특전', res: k => `결의안: ${label(k)}`, trait: k => `지도자 특성: ${label(k)}`, branch: k => `지사 건물: ${label(k)}`, seat: k => `평의회 직책: ${label(k)}`, sit: k => `상황: ${label(k)}`, origin: k => `기원: ${label(k)}`, text: k => k };
     const agenda = k => { for (const q of [`council_agenda_${k}_name`, k]) if (Loc.has(q) && ko(T(q))) return T(q); return T(k); };
     const wname = (kind, k, of) => (WN[kind] || label)(k, of);
-    const facs = {}; for (const f of Object.values(sec.pop_factions || {})) if (f && typeof f === 'object' && f.type && f.country !== undefined) (facs[f.country] = facs[f.country] || []).push({ n: R(f.name), t: ko(T('pft_' + f.type)) ? T('pft_' + f.type) : '', s: r1(num(f.support_percent) * 100), a: Math.round(num(f.faction_approval) * 100), ...(yes(f.is_faction_fanatic) ? { fan: 1 } : {}) });
+    const facs = Ideo.factions(sec, { T, R, ko });
     const sits = {}; for (const q of Object.values((sec.situations && sec.situations.situations) || {})) { if (!q || typeof q !== 'object' || !q.type || !ko(T(q.type))) continue; const d = asArr(q.stage_durations).filter(x => x && typeof x === 'object'), ap = q.approach && ko(T(q.approach)) ? T(q.approach) : ''; (sits[q.country] = sits[q.country] || []).push({ n: T(q.type), p: r1(num(q.progress)), m: d.length ? num(d[d.length - 1].end) : 0, d: Math.round(num(q.last_month_progress) * 100) / 100, st: num(q.stage) + 1, sts: d.length, ...(ap ? { ap } : {}) }); }
     const trees = l => { const o = []; for (const t of l) { const m = /^(tr_.+)_adopt$/.exec(String(t)); if (m && !l.includes(m[1] + '_finish')) o.push([T(m[1]), l.filter(x => String(x).startsWith(m[1] + '_')).length - 1]); } return o; };
     for (const [cid, c] of Object.entries(C)) {
@@ -343,11 +344,6 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
       vote: gc.voting !== undefined && gc.voting !== NONE ? { ...(reso(gc.voting) || {}), days: num(gc.days) } : null, rest: num(gc.cooldown), elect: num(gc.election), focus: gc.focus ? T(gc.focus) : '', prop: asArr(gc.proposed).map(reso).filter(Boolean), pass: asArr(gc.passed).map(reso).filter(Boolean).map(r => ({ n: r.n, by: r.by, d: r.d || '' })), fail: asArr(gc.failed).map(reso).filter(Boolean).map(r => ({ n: r.n, by: r.by, d: r.d || '' })),
       cust: lead1(gc.custodian), emp: lead1(gc.emperor), fund: gc.emergency_fund ? [Math.round(num(gc.emergency_fund.balance)), num(gc.emergency_fund.contribution_rate), yes(gc.emergency_fund.is_active) ? 1 : 0] : null,
       envoys: asArr(gc.emissaries).map(e => L[String(e)]).filter(Boolean).reduce((m, l) => { m[l.country] = (m[l.country] || 0) + 1; return m; }, {}) } : null;
-    const ideas = []; // ideologies: who follows them, who leads them
-    for (const [iid, q] of Object.entries((sec.ideologies && sec.ideologies.ideologies) || {})) {
-      if (!q || typeof q !== 'object' || !q.type) continue; const ad = asArr(q.adopting_countries).map(Number), cu = lead1(q.custodian); if (!ad.length && cu === null) continue;
-      ideas.push({ id: +iid, n: R(q.name), eth: String(q.type).split('_').map(x => T('ethic_' + x)).filter(ko), cust: cu, by: ad, near: Object.keys(q.affected_empires || {}).map(Number), ten: asArr(q.tenet_info).map(x => x && sec.tenets && sec.tenets[String(x.tenet)]).filter(x => x && x.type).map(x => [T(x.type), num(x.tier)]) });
-    }
     const agreements = [];
     for (const a of Object.values((sec.agreements && sec.agreements.agreements) || {})) {
       if (!a || typeof a !== 'object' || a.owner === undefined) continue;
@@ -371,6 +367,8 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
     const owner = new Map(colonies.map(c => [c.id, c.c])), roots = new Set(); { const f = playerId !== null && C[String(playerId)] && C[String(playerId)].founder_species_ref; if (f !== undefined && f !== null) roots.add(String(f)); } const root = x => { const q = (sec.species_db || {})[String(x)]; return q && q.base_ref !== undefined && q.base_ref !== NONE ? String(q.base_ref) : String(x); };
     const { market, slaves } = Market.read(sec, { keep: c => !!(countries[c] && countries[c].major), name: x => { const q = (sec.species_db || {})[String(x)]; return q && q.name ? R(q.name) : ''; }, word: c => T('pop_cat_' + c), own: p => owner.get(p), founder: x => x !== undefined && [...roots].some(r => r === String(x) || root(r) === root(x)) });
     const folk = People.read(sec, { T, R, home: p => owner.get(p), keep: c => !!(countries[c] && countries[c].major), sys: p => { const w = PL[p]; return w && w.coordinate ? num(w.coordinate.origin) : null; }, col: p => { const k = colOf.get(p); return k === undefined ? null : k; }, mind: p => gestalt(p) });
+    // ---- ideologies: the list, each country's side of it, what the pops believe, and the systems more than one of them reaches
+    const { ideas, ideo, clash } = Ideo.read(sec, { T, R, ko, keep: c => !!(countries[c] && countries[c].major), home: p => owner.get(p), planet: k => colPlanet.get(String(k)), color: colors }); for (const [k, l] of clash) { const y = sysById.get(k); if (y) y.iv = l; }
     // ---- worlds that could be settled and belong to nobody
     const free = [];
     for (const [pid, p] of Object.entries(PL)) { if (!p || typeof p !== 'object' || p.owner !== undefined || p.colony !== undefined || !p.coordinate || !Hab.can(String(p.planet_class))) continue;
@@ -378,8 +376,8 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
       free.push({ id: +pid, n: R(p.name), ck: String(p.planet_class), cls: T(p.planet_class), size: num(p.planet_size), sys: +p.coordinate.origin, ...(p.moon_of !== undefined ? { moon: 1 } : {}), ...(md.length ? { md } : {}), ...(p.surveyed_by !== undefined && p.surveyed_by !== NONE ? {} : { dark: 1 }) }); }
     const pend = Pend.read(sec, { T, R, has: k => Loc.has(k), name, major: i => !!(countries[i] && countries[i].major), sysById, planetSys, colOf, shipFleet, fleetOwner, place: f => place(f) });
     for (const [k, v] of Object.entries(pend.td)) if (countries[k]) countries[k].td = v; for (const [k, v] of Object.entries(pend.intel)) if (countries[k]) countries[k].intel = v;
-    return { v: 12, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
-      systems, countries, leaders, fleets, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, market, slaves, folk, pool, gone, tech: LB.B };
+    return { v: 13, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
+      systems, countries, leaders, fleets, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, ideo, market, slaves, folk, pool, gone, tech: LB.B };
   }
 
   function parseColors(text) {

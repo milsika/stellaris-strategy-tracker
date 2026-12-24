@@ -9,11 +9,21 @@ const Loc = (() => {
     let s = k.replace(/^(NAME|SPEC|PRESCRIPTED_name|PRESCRIPTED_adjective|EMPIRE_DESIGN|HUMAN\d?_CHR|[A-Z]+\d*_(CHR|CHA|PLANET|SHIP|FLEET|ARMY|STAR|SYSTEM))_/, '');
     return s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
   }
-  let male = false; // some names carry a second form for men: "아부리아|||masc:아부리우스"
-  const form = v => { if (typeof v !== 'string' || !v.includes('|||')) return v; const p = v.split('|||'); const m = male && p.find(x => x.startsWith('masc:')); return m ? m.slice(5) : p[0]; };
+  // The game's grammar tags. A name can carry one, "티투스&!masc", and a name beside it can come in several forms, "아부리아|||masc:아부리우스": the form whose tags are all present wins. The game never shows the tags themselves
+  const TAG = /&!\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)/g;
+  let male = false, near = null; // male: the leader's own gender, for a name that carries no tag. near: the tags of the names being put together
+  const tagsOf = (v, t) => { if (typeof v === 'string' && v.includes('&!')) for (const m of v.matchAll(TAG)) for (const x of m[1].split(',')) t.add(x.trim()); return t; };
+  const tagsIn = V => { const t = new Set(near || []); for (const k in V) { const x = V[k], key = x && typeof x === 'object' ? x.key : x; if (typeof key === 'string' && has(key)) tagsOf(dict[key], t); } return t; };
+  const among = (t, f) => { const old = near; near = t; try { return f(); } finally { near = old; } };
+  const form = v => {
+    if (typeof v !== 'string' || !v.includes('|||')) return v;
+    const p = v.split('|||'); let best = p[0], n = 0;
+    for (let i = 1; i < p.length; i++) { const c = p[i].indexOf(':'); if (c < 1) continue; const need = p[i].slice(0, c).split(',').map(x => x.trim()); if (need.length > n && need.every(x => /^[A-Za-z_]\w*$/.test(x) && ((near && near.has(x)) || (male && x === 'masc')))) { best = p[i].slice(c + 1); n = need.length; } }
+    return best;
+  };
   function resolveFor(n, isMale) { male = !!isMale; try { return resolve(n); } finally { male = false; } }
   function cleanup(s) {
-    return String(s).replace(/§[A-Za-z!]/g, '').replace(/£[a-z_]+£?/g, '').replace(/\s+/g, ' ').trim();
+    return String(s).replace(TAG, '').replace(/§[A-Za-z!]/g, '').replace(/£[a-z_]+£?/g, '').replace(/\s+/g, ' ').trim();
   }
   const ROMAN = ['', ' I', ' II', ' III', ' IV', ' V'];
   // key families whose display name lives under another key
@@ -23,7 +33,7 @@ const Loc = (() => {
     key = String(key);
     depth = depth || 0;
     if (has(key)) {
-      let v = form(dict[key]);
+      let v = String(form(dict[key])).replace(TAG, ''); // before other names go in: a tag can stand right before the place of the next word
       if (depth < 4) v = v.replace(/\$([A-Za-z0-9_\.]+)\$/g, (m, k2) => (k2 !== key && has(k2) ? text(k2, depth + 1) : /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(k2) ? pretty(k2) : m)); // a name the game text refers to but does not have
       return cleanup(v);
     }
@@ -64,7 +74,7 @@ const Loc = (() => {
     }
     if (key === '%ADJ%') return V['1'] !== undefined ? resolve(V['1'], true) : '';
     if (/^%LEADER_\d%$/.test(key) || key === '%REGNAL_NAME%') {
-      const parts = Object.keys(V).filter(k => /^\d+$/.test(k)).sort().map(k => resolve(V[k]));
+      const parts = among(tagsIn(V), () => Object.keys(V).filter(k => /^\d+$/.test(k)).sort().map(k => resolve(V[k]))); // a family name takes its form from the first name's tag
       return parts.join(' ').trim();
     }
     if (key === '%SEQ%') { // sequence names: "$ORD$ 함대" -> "제6 함대"
@@ -75,24 +85,32 @@ const Loc = (() => {
       return cleanup(out === fmt && num ? fmt + ' ' + num : out);
     }
     if (key === '%ACRONYM%') return '';
-    let tpl = has(key) ? form(dict[key]) : null;
+    if (key === '%PREFIX%') { // one word from an adjective and an ending, "Vailon" + "ology". A rule named after the adjective's last letter (pref_NNu) can tag it, and the ending then takes the form for that tag: "Giranshu" + "dom"
+      const a = V.adjective !== undefined ? resolve(V.adjective) : '', rk = 'pref_NN' + a.slice(-1).toLowerCase(), rule = a && has(rk) && String(dict[rk]).includes('*') ? String(dict[rk]) : '*';
+      const end = V['1'] !== undefined ? among(tagsOf(rule, new Set(near || [])), () => resolve(V['1'])) : '';
+      return cleanup((has('pref_format') && String(dict.pref_format).includes('*') ? String(dict.pref_format) : '*$1$').replace('*', () => rule.replace(TAG, '').replace('*', () => a)).replace('$1$', () => end));
+    }
+    const mine = tagsIn(V);
+    let tpl = has(key) ? among(mine, () => form(dict[key])) : null;
     if (tpl === null) {
       // unknown key: literal custom name or unknown mod key
       const keys = Object.keys(V);
       if (keys.length === 0) return pretty(key);
       tpl = pretty(key) + (V['1'] !== undefined ? ' $1$' : '');
     }
-    tpl = String(tpl);
+    tpl = String(tpl).replace(TAG, '');
     let used1 = false;
-    let out = tpl.replace(/\$([A-Za-z0-9_\.|]+)\$/g, (m, name) => {
-      const nm = name.split('|')[0];
-      if (nm === '1') used1 = true;
-      if (V[nm] !== undefined) return resolve(V[nm]);
-      return has(nm) ? text(nm) : '';
+    return among(mine, () => {
+      let out = tpl.replace(/\$([A-Za-z0-9_\.|]+)\$/g, (m, name) => {
+        const nm = name.split('|')[0];
+        if (nm === '1') used1 = true;
+        if (V[nm] !== undefined) return resolve(V[nm]);
+        return has(nm) ? text(nm) : '';
+      });
+      out = out.replace(/\[([A-Za-z0-9_\.:]+)\]/g, (m, name) => (V[name] !== undefined ? resolve(V[name]) : ''));
+      if (adjMode && !used1 && V['1'] !== undefined) out = out + ' ' + resolve(V['1']);
+      return cleanup(out);
     });
-    out = out.replace(/\[([A-Za-z0-9_\.:]+)\]/g, (m, name) => (V[name] !== undefined ? resolve(V[name]) : ''));
-    if (adjMode && !used1 && V['1'] !== undefined) out = out + ' ' + resolve(V['1']);
-    return cleanup(out);
   }
   return { setDict, addDict, resolve, resolveFor, text, pretty, has };
 })();

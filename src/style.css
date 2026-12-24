@@ -173,3 +173,16 @@ span.link{cursor:pointer}.tp .nb{display:inline;white-space:normal}.tp .nw{white
 /* 1.7: the game was not found, and the notice of an unforeseen problem */
 #opts .miss{color:var(--brass);font-weight:600}#opts{flex-wrap:wrap;row-gap:6px}.gp{margin:0 0 6px;overflow-wrap:anywhere}.row.lk{flex-wrap:wrap;margin-top:14px}
 #oops{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;max-width:min(880px,92vw);padding:10px 14px;background:#0b1222;border:1px solid var(--brass);border-radius:6px;box-shadow:0 6px 24px #0009}#oops[hidden]{display:none}#oops span{flex:1;min-width:0}#oops button{flex:none}
+dl.cr{grid-template-columns:max-content 1fr;gap:3px 14px;margin-top:7px;font-size:13px}dl.cr dt{color:var(--muted)}.fk td.h{text-align:right;white-space:nowrap}.fk.ht th.w2{white-space:normal;word-break:keep-all;overflow-wrap:normal;text-align:right;vertical-align:bottom}.fk.ht th.w2 .sw,.ic .sw,th button .sw{margin:0 6px 0 0}.ic{white-space:nowrap}.fk.ht td:first-child{word-break:keep-all;overflow-wrap:normal;min-width:72px;white-space:normal}.fk.ht td.h,.fk.ht th.w2{padding-inline:4px}.fk.ht th{white-space:normal;word-break:keep-all;overflow-wrap:normal;vertical-align:bottom}.fk td.gv{box-shadow:inset 0 0 0 1.5px var(--brass)}.fk td.gv2{box-shadow:inset 0 0 0 3px var(--brass)}.tight.fk.ht td:first-child{min-width:0}.spk{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}.item .mixb+table{margin-top:6px}
+.fk .nw .nb{display:inline;white-space:nowrap}
+.fk.ht.vh thead th.w2{padding-inline:2px}
+.fk.ht.vm thead th.w2 .vi,.fk.ht.vh thead th.w2 .vi{white-space:normal;overflow-wrap:anywhere;text-align:right;line-height:1.25}.fk.ht.vm thead th.w2 .vi button,.fk.ht.vh thead th.w2 .vi button{text-align:right}
+.fk.ht.vm thead th.w2 .vi{display:inline-block;width:max-content;max-width:11.5em}
+.fk.ht.vh thead th.w2 .vt{display:inline-block;position:relative;vertical-align:bottom}.fk.ht.vh thead th.w2 .vi{position:absolute;left:0;top:0;transform-origin:0 0}
+.fk.ht.vh td.h{padding-inline:3px}
+.fk .fl{white-space:nowrap}
+html[lang=en] .fk.ht td:first-child{overflow-wrap:break-word}
+html[lang=en] .tight.fk.ht td:first-child,html[lang=en] .tight.fk tr[data-hwho] td:first-child{max-width:140px}
+.fk td.kw{word-break:keep-all;overflow-wrap:normal;min-width:56px}
+html[lang=en] .fk td.kw{overflow-wrap:normal;max-width:150px}
+.fk td .ic{display:inline-flex;align-items:baseline;white-space:normal;max-width:100%}.fk td .ic .sw{flex:none}

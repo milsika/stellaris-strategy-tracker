@@ -2,6 +2,8 @@
 const People = (() => {
   const NONE = 4294967295, arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]), num = v => (typeof v === 'number' ? v : parseFloat(v) || 0);
   const RIGHTS = [['citizenship', 'SPECIES_RIGHT_CITIZENSHIP'], ['living_standard', 'SPECIES_RIGHT_LIVING_STANDARDS'], ['military_service', 'SPECIES_RIGHT_MILITARY_SERVICE'], ['colonization_control', 'SPECIES_RIGHT_COLONIZATION_CONTROLS'], ['population_control', 'SPECIES_RIGHT_POPULATION_CONTROLS'], ['migration_control', 'SPECIES_RIGHT_MIGRATION_CONTROLS'], ['slavery', 'SPECIES_RIGHT_SLAVERY_TYPE'], ['purge', 'SPECIES_RIGHT_PURGE_TYPE']];
+  // where a citizenship puts a species: f citizen, l resident, c caste (half of them enslaved), a being assimilated, o a standing of its own (cut-off drones, trophies), v servant, s slave, p being purged
+  const rankOf = z => (/purge/.test(z) ? 'p' : /slavery/.test(z) ? 's' : /caste/.test(z) ? 'c' : /assimilation/.test(z) ? 'a' : /servitude|exploited/.test(z) ? 'v' : /limited/.test(z) ? 'l' : /full/.test(z) ? 'f' : 'o'), RANKS = 'flcaovsp';
   const CHANGED = ['citizenship_type', 'living_standard', 'military_service_type', 'colonization_control', 'population_control', 'migration_control', 'slavery_type', 'purge_type'];
 
   // ---------- from the save. T, R: the game's text for a key and for a name, home: colony id to its owner, keep: countries worth storing, sys: planet id to its system, col: planet id to its colony, mind: colony id to true when the owner has no happiness
@@ -20,7 +22,7 @@ const People = (() => {
     for (const [id, c] of Object.entries(C)) {
       const m = c && typeof c === 'object' && keep(+id) && c.modules && c.modules.standard_species_rights_module; if (!m) continue; const main = c.founder_species_ref, bot = c.built_species_ref, l = [];
       const row = q => { const z = String(q.citizenship || ''), w = RIGHTS.map(([k]) => ((k === 'slavery' && !/slavery|caste/.test(z)) || (k === 'purge' && !/purge/.test(z)) || !q[k] ? '' : T(String(q[k]))));
-        return [num(q.species_index), w, CHANGED.map(k => date(q['last_changed_' + k])), /purge/.test(z) ? 'p' : /slavery/.test(z) ? 's' : /servitude|exploited/.test(z) ? 'v' : /limited/.test(z) ? 'l' : 'f']; };
+        return [num(q.species_index), w, CHANGED.map(k => date(q['last_changed_' + k])), rankOf(z)]; };
       const one = q => { if (!q || typeof q !== 'object' || q.species_index === undefined || l.some(x => x[0] === num(q.species_index))) return; l.push(row(q)); used.add(num(q.species_index)); };
       one(m.primary); one(m.built_species); arr(m.species_rights).forEach(one); law[id] = { main: main === undefined || main === NONE ? null : +main, bot: bot === undefined || bot === NONE ? null : +bot, l, ...(m.default && typeof m.default === 'object' ? { def: row(m.default) } : {}) };
     }
@@ -46,9 +48,15 @@ const People = (() => {
   const cats = m => Object.entries(m).filter(q => q[1]).sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1]), law = (s, c, x) => { const q = s.folk.law[c]; return (q && (q.l.find(r => r[0] === x) || q.def)) || null; }; // a species without its own entry has the country's default rights
   const root = (s, x) => { const q = s.folk.sp[x]; return q && q.b !== undefined ? q.b : x; }, founder = (s, c, x) => { const q = s.folk.law[c]; return !!q && q.main !== null && root(s, x) === root(s, q.main); };
   const state = (s, c, x) => { const r = law(s, c, x); return r ? r[3] : null; }; // f full, l limited, s enslaved, v servant, p being purged
+  // pops by the standing of their species in the country that holds them: { n, unk, l: [{ k, w, n, up, hap, sp: Map(species -> n), cat: {}, at: Map(colony -> n) }] }, null where the country's rights are not known. Pre-sapients have no rights at all and stand apart
+  function ranks(s, c, l) {
+    if (!s.folk.law[c]) return null; const m = new Map(), o = { n: 0, unk: 0 };
+    for (const x of l) { const a = s.folk.at[x.id]; if (!a) continue; for (const [id, k, n, h, up] of a.g) { o.n += n; const r = law(s, c, id), wild = k === 'pre_sapients', w = wild ? s.folk.cat[k] : r && r[1][0]; if (!w) { o.unk += n; continue; } const key = (wild ? 'o' : r[3]) + w; let e = m.get(key); if (!e) m.set(key, e = { id: key, k: key[0], w, n: 0, up: 0, hn: 0, h: 0, sp: new Map(), cat: {}, at: new Map() }); e.n += n; e.up += up; if (h !== null) { e.hn += n; e.h += h * n; } e.sp.set(id, (e.sp.get(id) || 0) + n); e.cat[k] = (e.cat[k] || 0) + n; e.at.set(x.id, (e.at.get(x.id) || 0) + n); } }
+    o.l = [...m.values()].sort((a, b) => RANKS.indexOf(a.k) - RANKS.indexOf(b.k) || b.n - a.n); for (const e of o.l) e.hap = e.hn ? Math.round(e.h / e.hn) : null; return o;
+  }
   const last = r => { const l = r[2].map((d, i) => [d, i]).filter(q => q[0]).sort((a, b) => Render.dateNum(b[0]) - Render.dateNum(a[0])); return l[0] || null; };
   // rights that differ between two records of the same country: [species, right, before, after]
   function changed(a, b, c) { if (!has(a) || !has(b)) return []; const out = []; for (const r of (b.folk.law[c] || { l: [] }).l) { const q = law(a, c, r[0]); if (!q) continue; r[1].forEach((v, i) => { if (v !== q[1][i] && (i < 6 || (v && q[1][i]))) out.push([r[0], i, q[1][i], v]); }); } return out; }
-  return { RIGHTS, read, has, cols, name, sum, cats, law, state, last, changed, root, founder };
+  return { RIGHTS, RANKS, ORDER, read, has, cols, name, sum, cats, law, state, ranks, last, changed, root, founder };
 })();
 if (typeof module !== 'undefined') module.exports = People;

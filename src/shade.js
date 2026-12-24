@@ -1,8 +1,9 @@
-// Other ways to colour the map: by standing with the player, by federation and vassal bloc, by fleet strength against ours.
+// Other ways to colour the map: by standing with the player, by federation and vassal bloc, by fleet strength against ours,
+// and by the ideology that leads in each system (the countries go grey and render.js lays the ideologies' areas over them).
 // A two-sided scale (blue good or weak, red bad or strong) with grey in the middle; steps stay apart for colour-blind sight too.
 const Shade = (() => {
-  const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력' };
-  const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#687288', r1: '#e2a06c', r2: '#e5432f' }, OFF = '#3a4357';
+  const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력', ideo: '이념 영향권' };
+  const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#687288', r1: '#e2a06c', r2: '#e5432f' }, OFF = '#3a4357', PLAIN = '#566079';
   const PACT = /^(non_aggression_pledge|commercial_pact|research_agreement|migration_access|embassy)$/, COLD = /^(is_rival|is_ideological_rival|hostile|closed_borders)$/;
   const memo = new WeakMap();
   const REL = { me: ['우리', TONE.me], ally: ['동맹, 같은 연방, 종속 관계', TONE.b2], pact: ['조약을 맺은 나라', TONE.b1], none: ['특별한 관계 없음', TONE.mid], cold: ['경쟁, 적대, 국경 폐쇄', TONE.r1], war: ['교전 중', TONE.r2] };
@@ -21,14 +22,23 @@ const Shade = (() => {
   function make(s, pal, mode) {
     const out = {}, key = [], n = new Map(), put = (id, t, col, tone) => { out[id] = tone || Render.tone(col); if (s.countries[id].major && Nomad.holds(s.countries[id])) (n.get(t) || n.set(t, []).get(t)).push(id); };
     const all = Object.values(s.countries).filter(c => Nomad.holds(c) || pal[c.id]), minor = c => !c.major;
+    if (mode === 'ideo') { for (const c of all) out[c.id] = Render.tone(minor(c) ? OFF : PLAIN); return { pal: out, key: [] }; }
     if (mode === 'rel') { for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const k = standing(s, c.id); put(c.id, k, REL[k][1]); } for (const k in REL) if (n.has(k)) key.push([REL[k][1], REL[k][0], n.get(k)]); }
     else if (mode === 'pow') { const mine = (s.countries[s.meta.player] || {}).mil || 0; for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } if (c.id === s.meta.player) { put(c.id, 'me', TONE.me); continue; } const r = mine ? c.mil / mine : Infinity, i = POW.findIndex(q => r < q[0]); put(c.id, i < 0 ? 4 : i, POW[i < 0 ? 4 : i][2]); } if (n.has('me')) key.push([TONE.me, '우리', n.get('me')]); POW.forEach((q, i) => { if (n.has(i)) key.push([q[2], q[1], n.get(i)]); }); }
     else { const b = blocs(s, pal); for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const g = b.l.find(q => q.ids.has(c.id)); if (g && g.tone) put(c.id, g, null, g.tone); else put(c.id, 'alone', TONE.mid); } b.l.filter(g => n.has(g)).sort((x, y) => n.get(y).length - n.get(x).length).forEach(g => key.push([g.tone.swatch, g.n, n.get(g), g.lead])); if (n.has('alone')) key.push([TONE.mid, '연방도 종속 관계도 없음', n.get('alone')]); }
     if (all.some(c => minor(c) && c.systems > 0)) key.push([OFF, 'NPC 세력', null]); return { pal: out, key };
   }
   // seen: only count countries the player may see; a bloc led by an unknown empire keeps its colour but loses its name
-  function get(s, pal, mode, seen) {
+  // the ideologies of a record: a colour for each, kept through the campaign, and how many systems each leads among those the player may see
+  function creed(s, seen, snaps) {
+    const got = typeof Ideo !== 'undefined' && (Ideo.has(s) || s.systems.some(y => y.io !== undefined)); if (!got || !Ideo.list(s).length) return { tones: {}, key: [[OFF, got ? '이념이 없습니다' : '이 기록에는 이념 영향권 자료가 없습니다', null]] }; /* a record made before 1.8 lists the ideologies without saying where they reach */ const n = new Map(); let none = 0;
+    for (const y of s.systems) { if (y.o !== null && seen && !seen(y.o)) continue; if (y.io === undefined) { if (y.o !== null) none++; } else n.set(y.io, (n.get(y.io) || 0) + 1); } const tones = {}, key = [];
+    for (const q of Ideo.list(s)) tones[q.id] = Render.tone(Ideo.tone(snaps || [s], q.id)); for (const q of Ideo.list(s).filter(q => n.get(q.id)).sort((a, b) => n.get(b.id) - n.get(a.id))) key.push([tones[q.id].swatch, `${q.n}, 성계 ${n.get(q.id)}곳`, null]);
+    if (none) key.push([PLAIN, `어느 이념도 닿지 않은 영토, 성계 ${none}곳`, null]); return { tones, key };
+  }
+  function get(s, pal, mode, seen, snaps) {
     if (!MODES[mode] || mode === 'own' || mode === 'apart') return { pal, key: [] }; let m = memo.get(s); if (!m || m.of !== pal) memo.set(s, m = { of: pal }); const r = m[mode] || (m[mode] = make(s, pal, mode));
+    if (mode === 'ideo') { const n = (snaps || []).length, k = seen ? 'seen' : 'all'; if (!m.creed || m.creed.n !== n) m.creed = { n }; if (seen) m.creed.seen = creed(s, seen, snaps); else if (!m.creed.all) m.creed.all = creed(s, null, snaps); const c = m.creed[k]; return { pal: r.pal, key: c.key, creed: c.tones }; }
     return { pal: r.pal, key: r.key.map(([c, t, ids, lead]) => { const l = ids && (seen ? ids.filter(i => seen(i)) : ids); return [c, seen && lead !== undefined && !seen(lead) ? '만나지 못한 나라의 세력' : t, l && l.length]; }).filter(q => q[2] === null || q[2] > 0) };
   }
   return { MODES, TONE, standing, get };

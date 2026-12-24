@@ -1,6 +1,7 @@
 // Reads the sources as JSON on stdin and prints them with the English texts from en.json. Stops when a text has no translation,
 // so a new Korean text can never slip into the English screens.
 // In en.json {0} is a part of the sentence, {0#one#many} a counted noun and {0@m} the name of a month.
+// SST_DRAFT=1 lets a work in progress build with the Korean left in; never for a release.
 const fs = require('fs'), path = require('path'); const A = process.argv[2] || __dirname + '/'; const { KO, nodes, keyOf } = require('./trlib.js');
 const EN = JSON.parse(fs.readFileSync(path.join(A, 'en.json'), 'utf8')), BODY = JSON.parse(fs.readFileSync(path.join(A, 'en_body.json'), 'utf8')), miss = [], used = new Set();
 const lit = t => "'" + t.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n') + "'", tpl = t => t.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
@@ -20,4 +21,4 @@ function convert(code, file) {
 let s = ''; process.stdin.setEncoding('utf8').on('data', d => { s += d; }).on('end', () => { const src = JSON.parse(s), out = {};
   for (const [f, c] of Object.entries(src)) { if (f === 'body') { let b = c; for (const [k, v] of BODY) { if (!b.includes(k)) miss.push('body, no longer there: ' + k); b = b.split(k).join(v); } if (KO.test(b)) miss.push('body: ' + b.split('\n').filter(l => KO.test(l)).join('\n')); out[f] = b; } else { out[f] = KO.test(c) ? convert(c, f) : c; } }
   const idle = Object.keys(EN).filter(k => !used.has(k)); if (idle.length) process.stderr.write(`unused texts ${idle.length}: ${idle.slice(0, 5).join(' | ')}\n`);
-  if (miss.length) { process.stderr.write('no English text for:\n' + miss.join('\n') + '\n'); process.exit(1); } process.stdout.write(JSON.stringify(out)); });
+  if (miss.length) { process.stderr.write('no English text for:\n' + miss.join('\n') + '\n'); if (!process.env.SST_DRAFT) process.exit(1); } process.stdout.write(JSON.stringify(out)); });

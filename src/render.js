@@ -205,15 +205,28 @@ const Render = (() => {
   }
   const freeze = f => ({ own: f.own.slice(), m: f.m.slice(), gap: f.gap, half: f.half });
   // from: a snapshot, or a transition that is still running (its present shapes become the starting point)
-  function morph(from, snap, busy) {
-    const B = geo(snap), run = from.shapes ? from : null, A = run ? null : geo(from); const fa = run ? freeze(run.shapes.land.f) : A.land, na = run ? (run.shapes.nom ? freeze(run.shapes.nom.f) : null) : A.nom && A.nom.f, nb = B.nom && B.nom.f;
+  function morph(from, snap, busy, creed) { // creed: { known } when the map shows where ideologies lead
+    const B = geo(snap), run = from.shapes ? from : null, A = run ? null : geo(from), fieldOf = c => (c ? c.f : null), ia = !creed ? null : run ? (run.shapes.ide ? freeze(run.shapes.ide.f) : null) : fieldOf(creedOf(from, creed.known)), ib = creed ? fieldOf(creedOf(snap, creed.known)) : null, ide = ia || ib ? wave(ia || EMPTY(B.gap, B.half), ib || EMPTY(B.gap, B.half)) : null; const fa = run ? freeze(run.shapes.land.f) : A.land, na = run ? (run.shapes.nom ? freeze(run.shapes.nom.f) : null) : A.nom && A.nom.f, nb = B.nom && B.nom.f;
     const land = wave(fa, B.land), nom = na || nb ? wave(na || EMPTY(B.gap, B.half), nb || EMPTY(B.gap, B.half)) : null;
-    const M = { prev: run ? run.snap : from, snap, still: land.still && (!nom || nom.still), t: 0, spots: { a: run ? { ...run.named } : { ...(busy ? A.clear : A.spots) } }, named: {}, shapes: null, to(t) { M.t = t; M.shapes = { land: land.at(t), nom: nom ? nom.at(t) : null }; const e = ease(clamp(t, 0, 1)); const mix = (p, q) => { const o = {}; for (const id of new Set([...Object.keys(p), ...Object.keys(q)])) { const x = p[id], y = q[id], av = x ? (x.a === undefined ? 1 : x.a) : 0; o[id] = x && y ? { ...y, x: x.x + (y.x - x.x) * e, y: x.y + (y.y - x.y) * e, fs: x.fs + (y.fs - x.fs) * e, lines: e < .5 ? x.lines : y.lines, a: av + (1 - av) * e } : x ? { ...x, a: av * Math.max(0, 1 - e * 1.6) } : { ...y, a: Math.max(0, e * 1.6 - .6) }; } return o; }; M.named = mix(M.spots.a, busy ? B.clear : B.spots); return M; } };
+    const M = { prev: run ? run.snap : from, snap, still: land.still && (!nom || nom.still) && (!ide || ide.still), t: 0, spots: { a: run ? { ...run.named } : { ...(busy ? A.clear : A.spots) } }, named: {}, shapes: null, to(t) { M.t = t; M.shapes = { land: land.at(t), nom: nom ? nom.at(t) : null, ide: ide ? ide.at(t) : null }; const e = ease(clamp(t, 0, 1)); const mix = (p, q) => { const o = {}; for (const id of new Set([...Object.keys(p), ...Object.keys(q)])) { const x = p[id], y = q[id], av = x ? (x.a === undefined ? 1 : x.a) : 0; o[id] = x && y ? { ...y, x: x.x + (y.x - x.x) * e, y: x.y + (y.y - x.y) * e, fs: x.fs + (y.fs - x.fs) * e, lines: e < .5 ? x.lines : y.lines, a: av + (1 - av) * e } : x ? { ...x, a: av * Math.max(0, 1 - e * 1.6) } : { ...y, a: Math.max(0, e * 1.6 - .6) }; } return o; }; M.named = mix(M.spots.a, busy ? B.clear : B.spots); return M; } };
     return M.to(0);
   }
 
   const cache = new WeakMap();
   function geo(snap) { let g = cache.get(snap); if (!g) { g = geometry(snap); cache.set(snap, g); } return g; }
+  // ---------- ideologies: the save names the one that leads in each system. Joined like land they make areas that lie over the countries,
+  // with the same edges wherever a country stands behind one ideology. Worked out only when the map is asked to show them.
+  function creedOf(snap, known) {
+    const g = geo(snap), sig = known ? [...known].sort((a, b) => a - b).join(',') : ''; if (g.ide && g.ide.sig === sig) return g.ide.v;
+    const S = snap.systems, at = s => (s.io !== undefined && (!known || s.o === null || known.has(s.o)) ? s.io : undefined); let v = null;
+    if (S.some(s => at(s) !== undefined)) {
+      const G = field(g.gap, g.half), rad = g.gap * 1.12, lane = g.gap * .66, free = g.gap * .62, sys = new Map(S.map(s => [s.id, s])), key = s => { const i = at(s); return i === undefined ? G.FREE : ix('i' + i); };
+      for (const s of S) { const p = g.byId.get(s.id); G.seg(p.x, p.y, p.x, p.y, at(s) !== undefined || s.o !== null ? rad : free, key(s)); }
+      for (const s of S) { const a = g.byId.get(s.id), i = at(s); for (const to of s.l) { if (to <= s.id) continue; const t = sys.get(to), b = g.byId.get(to); if (!t || !b || Math.hypot(a.x - b.x, a.y - b.y) >= g.gap * 5) continue; const j = at(t); if (i !== undefined ? j === i : j === undefined && s.o !== null && t.o === s.o) G.seg(a.x, a.y, b.x, b.y, lane, key(s)); } }
+      const f = G.done(), t = trace(f); v = { f, regions: t.regions, pts: t.pts, shape: null };
+    }
+    g.ide = { sig, v }; return v;
+  }
 
   const STAR = { sc_b: '#a9c4ff', sc_a: '#d5e0ff', sc_f: '#fbf3df', sc_g: '#ffe3a8', sc_k: '#ffc07e', sc_m: '#ff9a72', sc_m_giant: '#ff8464', sc_black_hole: '#8f7bd1', sc_neutron_star: '#b8f1f4', sc_pulsar: '#b8f1f4', sc_t: '#c98a94' };
 
@@ -241,6 +254,10 @@ const Render = (() => {
     // systems held by an enemy while the war goes on: stripes in the holder's colour over the owner's land
     if (o.occ !== false) for (const q of held(snap, g)) { const p = land.paths[q.o]; if (!p || bare(q.o) || unseen(q.o)) continue; const c = unseen(q.by) ? null : pal[q.by]; ctx.save(); ctx.globalAlpha = (o.focus != null && q.o !== o.focus && q.by !== o.focus ? .45 : 1) * e; ctx.clip(p, 'evenodd'); ctx.clip(q.path); ctx.fillStyle = 'rgba(11,17,31,.5)'; ctx.fillRect(q.x0, q.y0, q.x1 - q.x0, q.y1 - q.y0);
       const sp = Math.max(px(7.5) * (o.ui || 1), g.gap * .15), d = sp * Math.SQRT2; ctx.beginPath(); for (let t = Math.floor((q.x0 + q.y0) / d) * d; t < q.x1 + q.y1; t += d) { ctx.moveTo(t - q.y0, q.y0); ctx.lineTo(t - q.y1, q.y1); } ctx.lineWidth = sp * .46; ctx.lineCap = 'butt'; ctx.strokeStyle = c ? c.edge : '#8b95ab'; ctx.stroke(); ctx.restore(); }
+    // where each ideology leads, in the ideology's colour over land that is all one grey then
+    const creed = !o.creed ? null : M && M.shapes.ide ? M.shapes.ide : (c => c && (c.shape || (c.shape = { paths: Object.fromEntries(Object.entries(c.regions).map(([id, l]) => [id, pathOf(l)])), mask: rim(c.pts, c.f) })))(creedOf(snap, known));
+    if (creed) { const l = Object.keys(creed.paths).map(id => [creed.paths[id], o.creed[id.slice(1)]]).filter(q => q[1]); for (const [p, c] of l) { ctx.fillStyle = hsl(c.h, c.s, Math.max(.4, c.l * .9), .44); ctx.fill(p, 'evenodd'); }
+      shine(ctx, creed.mask, g, l.map(([p, c]) => [p, hsl(c.h, Math.min(1, c.s * 1.05), Math.min(.74, c.l + .14), .62)])); ctx.lineJoin = 'round'; const w = Math.min(px(4.4) * (o.ui || 1), Math.max(px(1.9) * (o.ui || 1), g.gap * .042)); for (const [p, c] of l) { ctx.strokeStyle = 'rgba(11,17,31,.5)'; ctx.lineWidth = w * 1.8; ctx.stroke(p); ctx.strokeStyle = c.edge; ctx.lineWidth = w; ctx.stroke(p); } }
     // the rough reach of nomadic empires, laid over whoever owns the land: thin colour, soft rim, dashed edge
     const nom = o.nomad === false ? null : M ? M.shapes.nom : g.nom && (g.nom.shape || (g.nom.shape = { paths: Object.fromEntries(Object.entries(g.nom.regions).map(([id, l]) => [id, pathOf(l)])), mask: rim(g.nom.pts, g.nom.f) }));
     const camps = nom ? Object.keys(nom.paths).filter(id => pal[id] && !unseen(id)) : []; if (camps.length) { const dim = id => (o.focus != null && +id !== o.focus ? .4 : 1); for (const id of camps) { const c = pal[id]; ctx.globalAlpha = dim(id); ctx.fillStyle = hsl(c.h, c.s, Math.max(.42, c.l), .17); ctx.fill(nom.paths[id], 'evenodd'); } ctx.globalAlpha = 1;
@@ -426,7 +443,7 @@ const Render = (() => {
     const k = Math.min(box.w, box.h) / (2 * (g.R + g.gap * 2.5));
     // with numbers on and a list of systems to show, the picture closes in on them: the numbers need the room
     let view = { cx: 0, cy: 0, k }; if (opt.fit && opt.fit.length) { const ps = opt.fit.map(i => g.byId.get(i)).filter(Boolean); if (ps.length) { const xs = ps.map(p => p.x), ys = ps.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = g.gap * 1.7, kk = Math.min(box.w / (x1 - x0 + pad * 2), box.h / (y1 - y0 + pad * 2)); if (kk > k * 1.08) view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: kk }; } }
-    drawMap(ctx, snap, opt.pal, view, box, { ids: opt.ids, axes: opt.axes, ring: view.k === k ? opt.ring : null, ui: Math.max(.8, u), known: opt.known, occ: opt.occ, changed: opt.changed, fleets: opt.fleets, land: opt.land, focus: opt.focus, route: opt.route, memo: opt.memo, nomad: opt.nomad, morph: opt.morph, palFrom: opt.palFrom, minLabel: opt.minLabel || 12 });
+    drawMap(ctx, snap, opt.pal, view, box, { ids: opt.ids, axes: opt.axes, ring: view.k === k ? opt.ring : null, ui: Math.max(.8, u), known: opt.known, creed: opt.creed, occ: opt.occ, changed: opt.changed, fleets: opt.fleets, land: opt.land, focus: opt.focus, route: opt.route, memo: opt.memo, nomad: opt.nomad, morph: opt.morph, palFrom: opt.palFrom, minLabel: opt.minLabel || 12 });
     const key = [...(opt.key || []).map(q => [q[0], q[1] + (q[2] ? ` ${q[2]}` : '')]), ...(opt.occ !== false ? [[null, held(snap, g).filter(q => !opt.known || opt.known.has(q.o)).reduce((a, q) => a + q.n, 0)]].filter(q => q[1]).map(q => [null, `전쟁 중 점령된 성계 ${q[1]}곳`]) : []), ...(opt.nomad !== false ? [Object.values(snap.countries).filter(c => c.ws > 0 && (!opt.known || opt.known.has(c.id))).reduce((a, c) => a + c.ws, 0)].filter(n => n).map(n => ['dash', `유랑 제국의 중계 기지 ${n}곳과 대략적인 영역`]) : [])];
     const left = (opt.axes ? 66 : 26) * u; // the coordinates run down the left edge
     if (opt.ids) { ctx.save(); ctx.font = `500 ${15 * u}px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = 4 * u; ctx.strokeStyle = 'rgba(11,17,31,.85)'; ctx.fillStyle = INK.text; const t = '숫자는 지도 자료의 성계 번호이고, 가장자리 눈금은 좌표입니다.', y = H - 16 * u - (side ? 0 : key.length * 27 * u); ctx.strokeText(t, left, y); ctx.fillText(t, left, y); ctx.restore(); }

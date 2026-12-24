@@ -15,4 +15,15 @@ node tests/nt.js /path/to/standin-home tests/selfcheck.js
 
 Environment variables of the harness: `UI` is the language of the stand-in Windows (`ko` by default), `PICK` the folder its folder dialog answers with, `GAMES` a `|`-separated list of folders other shops would name for the game.
 
-On Windows itself, `StellarisStrategyTracker.exe --check <folder>` is the test that counts: it uses the real window and the saves of that computer.
+`names.js` needs nothing but Node: `node tests/names.js` checks how names are put together from the game's name files (grammar tags, forms by gender, one-word names), with made-up words.
+
+## The Linux and macOS editions
+
+- `desk.js` starts the published program of `desk/` on a stand-in home folder, opens the address it prints in a browser and runs a steps file: `node tests/desk.js <home folder> <steps.js> [chrome|firefox|webkit]`. `webkit` is WebKitGTK's MiniBrowser with WebKitWebDriver, which shares its engine with Safari and needs a display (Xvfb will do). `BIN` names the program file, `CHROME`, `FIREFOX`, `MINIBROWSER` and `WEBKITDRIVER` the browsers, `SHOTS` the folder for pictures.
+- `desk_basics.js` covers what only this edition does: the key, one tab at a time, stopping together with the tab, and the desktop's helpers. Run it once with `PICK=<home>/extra` (a folder dialog that answers with that folder) and once with `NODIALOG=1` (no dialog, the page asks for the folder).
+- `desk_selfcheck.js` runs the same self-check as on Windows in that edition's page.
+- `macapp.py` looks over a macOS app made by `desk/pack.py` without a Mac: `python3 tests/macapp.py "<...>/Stellaris Strategy Tracker.app"`. It checks the program file, its signature and the sealed files. It cannot tell whether the app starts.
+
+## What counts
+
+On Windows itself, `StellarisStrategyTracker.exe --check <folder>` is the test that counts: it uses the real window and the saves of that computer. The macOS edition has not been started on a Mac at all; everything above about it was done on Linux.

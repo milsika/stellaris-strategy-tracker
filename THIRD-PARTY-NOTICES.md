@@ -1,6 +1,6 @@
 # Third-party notices
 
-Stellaris Strategy Tracker is distributed with the parts below. Their full license texts are in `setup/licenses/` and are installed next to the program in its `licenses` folder.
+Stellaris Strategy Tracker is distributed with the parts below. Their full license texts are in `setup/licenses/` and are installed next to the Windows program in its `licenses` folder. The Linux and macOS downloads carry a `licenses` folder of their own, with the notice in `desk/NOTICES.txt`.
 
 ## A2Z (에이투지체) font
 
@@ -12,10 +12,16 @@ Licensed under the SIL Open Font License, Version 1.1. The font files are embedd
 Copyright (C) Microsoft Corporation. All rights reserved.
 The program ships `Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll` and `WebView2Loader.dll` from the NuGet package `Microsoft.Web.WebView2` under its license (BSD-style, see `setup/licenses/WebView2 SDK.txt` and `WebView2 SDK NOTICE.txt`). The WebView2 Runtime itself is part of Windows and is not included.
 
+## .NET runtime (Linux and macOS editions only)
+
+Copyright (c) .NET Foundation and Contributors. Licensed under the MIT license.
+The Linux and macOS downloads have the .NET runtime inside the program file, so that no .NET has to be installed. Its license and its own third-party notices travel with those downloads unchanged (`licenses/dotnet runtime LICENSE.txt` and `dotnet runtime THIRD-PARTY-NOTICES.txt`), taken from the runtime pack the download was built with. The Windows program uses the .NET Framework that is part of Windows and carries no runtime.
+
 ## Tools used only for building
 
 - [acorn](https://github.com/acornjs/acorn) (MIT), to read the page's own source when the translated pages are made.
 - [NSIS](https://nsis.sourceforge.io) (zlib/libpng license), to make the setup.
+- [rcodesign](https://github.com/indygreg/apple-platform-rs) (MPL 2.0), to seal the macOS app with an ad hoc signature.
 
 ## Stellaris
 

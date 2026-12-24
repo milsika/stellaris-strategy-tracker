@@ -32,13 +32,14 @@ WORDS = [  # (text in the page, text for Linux and macOS, how often it occurs)
     # what is new in 1.7.0: the lines about Windows and its setup
     ("'처음 켤 때 윈도우의 언어를 따라 한국어나 영어로 시작'", "'처음 켤 때 시스템의 언어를 따라 한국어나 영어로 시작'", 1),
     ("'The first start follows the language of Windows: Korean or English'", "'The first start follows the language of your system: Korean or English'", 1),
-    ("'설치 화면이 한국어와 영어로 나오고, 프로그램을 지울 때 기록도 함께 지울지 고를 수 있음'", "'리눅스와 맥에서도 쓸 수 있음: 화면은 브라우저에 열림'", 1),
-    ("'The setup comes in Korean and English, and removing the program lets you choose whether to delete the records as well'", "'Editions for Linux and macOS, which show the page in your browser'", 1),
+    # (the Windows setup has no counterpart here; the editions for Linux and macOS are announced under 1.8.0)
+    (", '설치 화면이 한국어와 영어로 나오고, 프로그램을 지울 때 기록도 함께 지울지 고를 수 있음'", "", 1),
+    (", 'The setup comes in Korean and English, and removing the program lets you choose whether to delete the records as well'", "", 1),
     ("'게임 폴더를 스팀뿐 아니라 GOG, 에픽, 마이크로소프트 스토어에서도 찾고, 찾지 못하면 \"게임 폴더 고르기\"로 직접 알려 줄 수 있음'", "'게임 폴더를 스팀에서 스스로 찾고, 찾지 못하면 \"게임 폴더 고르기\"로 직접 알려 줄 수 있음'", 1),
     ("'The game folder is now also looked for in GOG, Epic and the Microsoft Store besides Steam, and \"Pick the game folder\" lets you point at it when it is not found'", "'The game folder is found through Steam, and \"Pick the game folder\" lets you point at it when it is not found'", 1),
     # the folder that was renamed on Windows never had another name here
-    ("'기록을 두는 폴더 이름을 \"Stellaris Strategy Tracker\"로 바꿈. 지금까지의 기록, 메모, 설정은 처음 켤 때 자동으로 복사해 오고 옛 폴더는 그대로 둠', ", "", 1),
-    ("'The folder that keeps the records is now named \"Stellaris Strategy Tracker\". Records, notes and settings so far are copied over automatically at the first start, and the old folder is left as it is', ", "", 1),
+    (", '기록을 두는 폴더 이름을 \"Stellaris Strategy Tracker\"로 바꿈. 지금까지의 기록, 메모, 설정은 처음 켤 때 자동으로 복사해 오고 옛 폴더는 그대로 둠'", "", 1),
+    (", 'The folder that keeps the records is now named \"Stellaris Strategy Tracker\". Records, notes and settings so far are copied over automatically at the first start, and the old folder is left as it is'", "", 1),
 ]
 
 # Style rules for the browsers of Linux and macOS. The lists, boxes and scroll bars a browser draws itself follow the dark page,

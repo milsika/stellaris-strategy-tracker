@@ -5,7 +5,7 @@
 # Needs the page built first (python3 make.py) and the .NET 10 SDK. For the macOS downloads it also wants rcodesign
 # (https://github.com/indygreg/apple-platform-rs, on the PATH or named by RCODESIGN), which seals the app without a Mac;
 # without it the app carries only the signature the .NET SDK gives its program file, and this script says so.
-import hashlib, io, os, re, shutil, struct, subprocess, sys, tarfile, zipfile
+import hashlib, io, os, re, shutil, struct, subprocess, sys, tarfile, zipfile, datetime
 
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(A, 'desk')
@@ -89,9 +89,9 @@ def tree(folder):
     return out
 
 
-def stamp(built):
-    y, m, d = (int(x) for x in built.split('-'))
-    return (y, m, d, 12, 0, 0)
+def stamp(built):  # noon of the day before the build date: files dated in the future make tar warn where the day has not begun yet
+    d = datetime.date(*(int(x) for x in built.split('-'))) - datetime.timedelta(days=1)
+    return (d.year, d.month, d.day, 12, 0, 0)
 
 
 def write_tar(path, top, files, built):

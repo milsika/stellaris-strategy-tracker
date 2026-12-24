@@ -1,5 +1,17 @@
 # Changes
 
+## 1.8.0
+
+- New Ideologies tab for the ideologies of game version 4.6: the Ideological Strength and Momentum of an empire's Official Ideology, the pops that follow each ideology, the ideology that leads in its territory, and ideologies and ethics by planet and by species. "All empires compared" lists every ideology in the galaxy and compares strength, followers, territory and the ethics of the pops across empires.
+- New map coloring "Ideological reach": every system in the color of the ideology with the strongest reach there.
+- Population has a Citizenship view: pops by the citizenship of their species (citizens, residents, slaves and so on), by stratum, by planet and from record to record, plus comparisons of citizenship and of strata across all empires.
+- Internal has "All empires compared": factions and faction types, what the empires chose for each policy, traditions, ascension perks and edicts. The faction table now shows the pops in each faction and the ideology it stands for.
+- The prompt subjects Ideologies, Factions and Population carry the new figures, and "Show only what the game shows" also hides ideologies you know little of and other empires' Ideological Strength and pop ethics.
+- Editions for Linux and macOS. They are the same program with the page shown in your browser instead of a window of its own. **The macOS edition has been built and its files checked, but it has not been run on a real Mac.**
+- Fixed: names no longer show the game's grammar tags. A leader from the Roman-style name list appeared as "Titus&!masc Domitius"; the tag is now hidden, and a family name takes the form its first name asks for. Records made by earlier versions are cleaned when they are opened.
+- Fixed: one-word ideology names such as "Vailonology" are now put together the way the game does it, from the species adjective and an ending.
+- Records made by this version use a new format (13). Records of earlier versions still open; loading the same save again fills in the new figures.
+
 ## 1.7.0
 
 The first public release.

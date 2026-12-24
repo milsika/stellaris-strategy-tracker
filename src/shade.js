@@ -1,0 +1,36 @@
+// Other ways to colour the map: by standing with the player, by federation and vassal bloc, by fleet strength against ours.
+// A two-sided scale (blue good or weak, red bad or strong) with grey in the middle; steps stay apart for colour-blind sight too.
+const Shade = (() => {
+  const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력' };
+  const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#687288', r1: '#e2a06c', r2: '#e5432f' }, OFF = '#3a4357';
+  const PACT = /^(non_aggression_pledge|commercial_pact|research_agreement|migration_access|embassy)$/, COLD = /^(is_rival|is_ideological_rival|hostile|closed_borders)$/;
+  const memo = new WeakMap();
+  const REL = { me: ['우리', TONE.me], ally: ['동맹, 같은 연방, 종속 관계', TONE.b2], pact: ['조약을 맺은 나라', TONE.b1], none: ['특별한 관계 없음', TONE.mid], cold: ['경쟁, 적대, 국경 폐쇄', TONE.r1], war: ['교전 중', TONE.r2] };
+  const POW = [[.5, '우리의 절반 아래', TONE.b2], [.8, '우리보다 약함', TONE.b1], [1.25, '우리와 비슷함', TONE.mid], [2, '우리보다 강함', TONE.r1], [Infinity, '우리의 2배 이상', TONE.r2]];
+
+  function standing(s, id) { // one word for how a country stands towards the player
+    const me = s.meta.player; if (id === me) return 'me'; if (Route.foes(s, me).has(id)) return 'war'; if (Route.friends(s, me).has(id)) return 'ally';
+    const f = [...(Prompt.relOf(s, me, id) || { f: [] }).f, ...(Prompt.relOf(s, id, me) || { f: [] }).f]; return f.some(x => COLD.test(x)) ? 'cold' : f.some(x => PACT.test(x)) ? 'pact' : 'none';
+  }
+  function blocs(s, pal) { // federations first, then an overlord with its subjects; everyone else stands alone
+    const of = new Map(), l = []; for (const f of s.federations) { const lead = f.leader != null && f.members.includes(f.leader) ? f.leader : f.members[0]; const g = { n: f.name, lead, ids: new Set(f.members) }; l.push(g); f.members.forEach(m => of.set(m, g)); }
+    for (const a of s.agreements) { let g = of.get(a.over); if (!g) { g = { n: `${(s.countries[a.over] || {}).name || '알 수 없는 나라'}와 종속국`, lead: a.over, ids: new Set([a.over]) }; l.push(g); of.set(a.over, g); } if (!of.has(a.sub)) { g.ids.add(a.sub); of.set(a.sub, g); } }
+    return { of, l: l.filter(g => g.ids.size > 1).map(g => ({ ...g, tone: pal[g.lead] })), alone: Render.tone(TONE.mid) };
+  }
+
+  function make(s, pal, mode) {
+    const out = {}, key = [], n = new Map(), put = (id, t, col, tone) => { out[id] = tone || Render.tone(col); if (s.countries[id].major && Nomad.holds(s.countries[id])) (n.get(t) || n.set(t, []).get(t)).push(id); };
+    const all = Object.values(s.countries).filter(c => Nomad.holds(c) || pal[c.id]), minor = c => !c.major;
+    if (mode === 'rel') { for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const k = standing(s, c.id); put(c.id, k, REL[k][1]); } for (const k in REL) if (n.has(k)) key.push([REL[k][1], REL[k][0], n.get(k)]); }
+    else if (mode === 'pow') { const mine = (s.countries[s.meta.player] || {}).mil || 0; for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } if (c.id === s.meta.player) { put(c.id, 'me', TONE.me); continue; } const r = mine ? c.mil / mine : Infinity, i = POW.findIndex(q => r < q[0]); put(c.id, i < 0 ? 4 : i, POW[i < 0 ? 4 : i][2]); } if (n.has('me')) key.push([TONE.me, '우리', n.get('me')]); POW.forEach((q, i) => { if (n.has(i)) key.push([q[2], q[1], n.get(i)]); }); }
+    else { const b = blocs(s, pal); for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const g = b.l.find(q => q.ids.has(c.id)); if (g && g.tone) put(c.id, g, null, g.tone); else put(c.id, 'alone', TONE.mid); } b.l.filter(g => n.has(g)).sort((x, y) => n.get(y).length - n.get(x).length).forEach(g => key.push([g.tone.swatch, g.n, n.get(g), g.lead])); if (n.has('alone')) key.push([TONE.mid, '연방도 종속 관계도 없음', n.get('alone')]); }
+    if (all.some(c => minor(c) && c.systems > 0)) key.push([OFF, 'NPC 세력', null]); return { pal: out, key };
+  }
+  // seen: only count countries the player may see; a bloc led by an unknown empire keeps its colour but loses its name
+  function get(s, pal, mode, seen) {
+    if (!MODES[mode] || mode === 'own' || mode === 'apart') return { pal, key: [] }; let m = memo.get(s); if (!m || m.of !== pal) memo.set(s, m = { of: pal }); const r = m[mode] || (m[mode] = make(s, pal, mode));
+    return { pal: r.pal, key: r.key.map(([c, t, ids, lead]) => { const l = ids && (seen ? ids.filter(i => seen(i)) : ids); return [c, seen && lead !== undefined && !seen(lead) ? '만나지 못한 나라의 세력' : t, l && l.length]; }).filter(q => q[2] === null || q[2] > 0) };
+  }
+  return { MODES, TONE, standing, get };
+})();
+if (typeof module !== 'undefined') module.exports = Shade;

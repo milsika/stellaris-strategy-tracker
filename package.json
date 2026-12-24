@@ -1,0 +1,9 @@
+{
+  "name": "stellaris-strategy-tracker-page",
+  "private": true,
+  "description": "Build-time helper for the page of Stellaris Strategy Tracker",
+  "license": "MIT",
+  "devDependencies": {
+    "acorn": "^8.14.0"
+  }
+}

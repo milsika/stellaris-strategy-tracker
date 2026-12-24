@@ -1,0 +1,56 @@
+<header>
+  <h1>스텔라리스 전략 분석기</h1>
+  <select id="camp" aria-label="캠페인" hidden></select>
+  <div id="findbox"><input type="text" id="find" placeholder="이름 찾기 (Ctrl+F)" aria-label="성계, 행성, 나라, 지도자, 함대 이름 찾기" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false"><div id="found" role="listbox" aria-label="찾은 이름" hidden></div></div>
+  <span class="sp"></span>
+  <span id="busy" class="mut sm" role="status"></span>
+  <button id="btnFiles">세이브 파일 추가</button>
+  <button id="btnDir" class="main">세이브 폴더 열기</button>
+  <button id="btnMap" class="bare" hidden></button>
+  <button id="btnRec" class="bare" title="쌓아 둔 기록 관리">기록 관리</button>
+  <button id="btnSet" class="bare" title="언어, 알림, 사용법, 버전 정보">환경 설정</button>
+</header>
+<main id="map">
+  <canvas id="cv" tabindex="0" aria-label="은하 세력도"></canvas>
+  <div id="mapdate"></div><div id="tip"></div>
+  <section id="card" aria-label="성계 정보" hidden></section>
+  <div id="layers" hidden>
+    <div id="key" hidden></div>
+    <div id="marks" hidden>
+      <label class="ck"><input type="checkbox" id="ckName" checked> 성계 이름(확대할 때)</label>
+      <label class="ck"><input type="checkbox" id="ckInh" checked> 초광속 억제기</label>
+      <label class="ck"><input type="checkbox" id="ckFleet" checked> 함대</label>
+      <label class="ck"><input type="checkbox" id="ckNpc" checked> NPC 세력</label>
+      <label class="ck"><input type="checkbox" id="ckNomad" checked> 유랑 제국 영역</label>
+      <label class="ck"><input type="checkbox" id="ckGate"> 관문과 웜홀</label>
+      <label class="ck"><input type="checkbox" id="ckOcc" checked> 점령 중인 성계</label>
+      <label class="ck"><input type="checkbox" id="ckChg" checked> 바뀐 성계</label>
+      <label class="ck"><input type="checkbox" id="ckMemo" checked> 내 메모와 별표</label>
+      <label class="ck"><input type="checkbox" id="ckFog"> 못 만난 제국 가리기</label>
+    </div>
+    <div id="tones" hidden></div>
+    <div id="bar"><label class="ck">지도 색 <select id="shade"></select></label><button class="bare" id="btnMarks" aria-expanded="false" aria-controls="marks">표시 고르기</button><button class="bare" id="btnKey" aria-expanded="false" aria-controls="key">표시 설명</button><button class="bare" id="btnFit">전체 보기</button><button class="bare" id="btnSolo"></button></div>
+  </div>
+  <div id="empty" class="wait">
+    <div class="disc" id="boot" role="status"><h2>스텔라리스 전략 분석기</h2><p>기록을 여는 중입니다</p></div>
+    <div class="disc"><h2>세이브를 놓으면<br>은하 지도가 그려집니다</h2>
+      <p>세이브 파일(.sav)을 이 창에 끌어다 놓거나, 세이브 폴더를 열어 캠페인을 고르세요.</p>
+      <p>여러 개를 넣으면 시간 순서로 이어집니다.</p>
+      <div class="row"><button class="main" id="eDir">세이브 폴더 열기</button><button id="eFiles">파일 고르기</button></div></div>
+    <p class="note">보통 위치: 문서 › Paradox Interactive › Stellaris › save games<br>파일은 이 컴퓨터 안에서만 읽고, 원본은 바꾸지 않습니다.</p>
+  </div>
+</main>
+<section id="news" aria-label="새 자동 저장 소식" aria-live="polite" hidden></section>
+<section id="time" aria-label="시간">
+  <button id="btnPlay" disabled>재생</button><span id="now"></span><div id="track"></div>
+</section>
+<section id="home" aria-label="세이브 고르기" hidden></section>
+<aside>
+  <div id="split" role="separator" aria-orientation="vertical" tabindex="0" aria-label="지도와 오른쪽 화면의 너비 조절"></div>
+  <nav role="tablist" id="tabs"></nav>
+  <div id="who" hidden><span class="sw" id="whoSw"></span><select id="whoSel" aria-label="살펴볼 제국"></select><button class="bare" id="whoMe">내 제국</button></div>
+  <div id="pane" role="tabpanel" tabindex="-1"><p class="mut">세이브를 넣으면 순위, 경제, 행성, 군사, 외교 관계가 여기에 나옵니다.</p></div>
+</aside>
+<div id="msg" role="alert"></div>
+<dialog id="dlg"><div class="in"></div></dialog>
+<input type="file" id="inFiles" multiple accept=".sav,.gz,.atlas" hidden><input type="file" id="inDir" webkitdirectory hidden>

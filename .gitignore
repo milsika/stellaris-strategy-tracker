@@ -1,0 +1,9 @@
+node_modules/
+out/
+app/bin/
+app/obj/
+app/res/*.gz
+tests/harness/bin/
+tests/harness/obj/
+setup/*.exe
+__pycache__/

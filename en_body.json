@@ -1,0 +1,166 @@
+[
+ [
+  "<h1>스텔라리스 전략 분석기</h1>",
+  "<h1>Stellaris Strategy Tracker</h1>"
+ ],
+ [
+  "aria-label=\"캠페인\"",
+  "aria-label=\"Campaign\""
+ ],
+ [
+  "이름 찾기 (Ctrl+F)",
+  "Find a name (Ctrl+F)"
+ ],
+ [
+  "성계, 행성, 나라, 지도자, 함대 이름 찾기",
+  "Find a system, planet, empire, leader or fleet"
+ ],
+ [
+  "찾은 이름",
+  "Names found"
+ ],
+ [
+  "세이브 파일 추가",
+  "Add save files"
+ ],
+ [
+  "세이브 폴더 열기",
+  "Open save folder"
+ ],
+ [
+  "쌓아 둔 기록 관리",
+  "Manage stored records"
+ ],
+ [
+  ">기록 관리<",
+  ">Records<"
+ ],
+ [
+  "언어, 알림, 사용법, 버전 정보",
+  "Language, alerts, how to use, version"
+ ],
+ [
+  ">환경 설정<",
+  ">Settings<"
+ ],
+ [
+  "은하 세력도",
+  "Galaxy map"
+ ],
+ [
+  "새 자동 저장 소식",
+  "News from new autosaves"
+ ],
+ [
+  "성계 정보",
+  "System card"
+ ],
+ [
+  " 성계 이름(확대할 때)",
+  " System names (when zoomed in)"
+ ],
+ [
+  " 초광속 억제기",
+  " FTL inhibitors"
+ ],
+ [
+  "checked> 함대<",
+  "checked> Fleets<"
+ ],
+ [
+  " NPC 세력",
+  " NPC powers"
+ ],
+ [
+  " 유랑 제국 영역",
+  " Nomadic empires"
+ ],
+ [
+  " 관문과 웜홀",
+  " Gateways and wormholes"
+ ],
+ [
+  " 점령 중인 성계",
+  " Occupied systems"
+ ],
+ [
+  " 바뀐 성계",
+  " Changed systems"
+ ],
+ [
+  " 못 만난 제국 가리기",
+  " Hide unmet empires"
+ ],
+ [
+  "지도 색 <",
+  "Map colors <"
+ ],
+ [
+  "표시 고르기",
+  "Marks"
+ ],
+ [
+  "표시 설명",
+  "Legend"
+ ],
+ [
+  "전체 보기",
+  "Whole galaxy"
+ ],
+ [
+  "세이브를 놓으면<br>은하 지도가 그려집니다",
+  "Drop a save here<br>to draw its galaxy"
+ ],
+ [
+  "세이브 파일(.sav)을 이 창에 끌어다 놓거나, 세이브 폴더를 열어 캠페인을 고르세요.",
+  "Drag save files (.sav) into this window, or open your save folder and pick a campaign."
+ ],
+ [
+  "여러 개를 넣으면 시간 순서로 이어집니다.",
+  "Several saves join into a timeline."
+ ],
+ [
+  "<h2>스텔라리스 전략 분석기</h2><p>기록을 여는 중입니다</p>",
+  "<h2>Stellaris Strategy Tracker</h2><p>Opening your records</p>"
+ ],
+ [
+  "파일 고르기",
+  "Pick files"
+ ],
+ [
+  "보통 위치: 문서 › Paradox Interactive › Stellaris › save games<br>파일은 이 컴퓨터 안에서만 읽고, 원본은 바꾸지 않습니다.",
+  "Usual place: Documents › Paradox Interactive › Stellaris › save games<br>Files are read on this computer only and never changed."
+ ],
+ [
+  "aria-label=\"시간\"",
+  "aria-label=\"Timeline\""
+ ],
+ [
+  ">재생<",
+  ">Play<"
+ ],
+ [
+  "세이브 고르기",
+  "Pick a save"
+ ],
+ [
+  "살펴볼 제국",
+  "Empire to view"
+ ],
+ [
+  ">내 제국<",
+  ">My empire<"
+ ],
+ [
+  "세이브를 넣으면 순위, 경제, 행성, 군사, 외교 관계가 여기에 나옵니다.",
+  "Add saves to see rankings, economy, planets, military and diplomacy here."
+ ],
+ [
+  "지도와 오른쪽 화면의 너비 조절",
+  "Width of the map and the side panel"
+ ],
+ [
+  " 내 메모와 별표",
+  " My notes and stars"
+ ]
+]

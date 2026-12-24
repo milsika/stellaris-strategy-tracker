@@ -2,7 +2,7 @@
  "기록 {0}개는 파일을 읽지 못해 뺐습니다.": "{0#record was#records were} left out because the file could not be read.",
  "디스크에": "to disk",
  "이 브라우저에": "in this browser",
- " 기록을 저장할 수 없어, 창을 닫으면 기록이 사라집니다. 기록 관리에서 파일로 저장해 두세요.": " records cannot be saved, so they will be lost when this window closes. Save them to a file from Records.",
+ "{0} 기록을 저장할 수 없어, 창을 닫으면 기록이 사라집니다. 기록 관리에서 파일로 저장해 두세요.": "Records cannot be saved {0}, so they will be lost when this window closes. Save them to a file from Records.",
  "전에 쌓은 기록 옮기는 중 {0}/{1}": "Moving earlier records {0}/{1}",
  "전 버전에서 쌓은 기록 {0}개를 옮겼습니다.{1}": "{0#record#records} from an earlier version moved over.{1}",
  " {0}개는 읽지 못했습니다.": " {0} could not be read.",

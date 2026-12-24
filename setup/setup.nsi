@@ -56,6 +56,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2026 ${MAKER}"
 ; the first language is the one for a Windows in any language not listed here
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Korean"
+!include "lang.nsh" ; the other languages, written by make.py from lang/*_host.json
 
 LangString T_NAME ${LANG_ENGLISH} "${EN}"
 LangString T_NAME ${LANG_KOREAN} "${KO}"
@@ -107,6 +108,15 @@ FunctionEnd
 !insertmacro WAITCLOSED "un."
 
 Function .onInit
+  ; Chinese in traditional characters gets English, as in the program: the texts exist in simplified characters only
+  ${If} $LANGUAGE == 2052
+    System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+    ${If} $0 == 1028
+    ${OrIf} $0 == 3076
+    ${OrIf} $0 == 5124
+      StrCpy $LANGUAGE 1033
+    ${EndIf}
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "$(T_64)" /SD IDOK
     Quit

@@ -1,7 +1,7 @@
 // The one-page report: the map, the key numbers and what matters now for one empire, drawn on one canvas
 // so that it can be saved as a picture, shared or printed. Everything is laid out on a sheet 2000 wide and 1414 high.
 const Brief = (() => {
-  const SANS = '"A2Z","Malgun Gothic",sans-serif', GOOD = '#86c7a4', RATIO = 1414 / 2000;
+  const SANS = Lang.font, GOOD = '#86c7a4', RATIO = 1414 / 2000;
   // the lines of a text that fit a width, broken between words; past `max` lines the last one ends in an ellipsis
   function wrap(ctx, t, w, max = 2) {
     const out = []; let line = '';

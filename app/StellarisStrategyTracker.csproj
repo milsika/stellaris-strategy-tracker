@@ -5,7 +5,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest><EnableDefaultItems>false</EnableDefaultItems><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs" /><None Include="app.config" /><EmbeddedResource Include="res/index.html.gz" LogicalName="index.html.gz" /><EmbeddedResource Include="res/check.js.gz" LogicalName="check.js.gz" />
+    <Compile Include="*.cs" /><None Include="app.config" /><EmbeddedResource Include="res/index.html.gz" LogicalName="index.html.gz" /><EmbeddedResource Include="res/check.js.gz" LogicalName="check.js.gz" /><EmbeddedResource Include="res/say.json.gz" LogicalName="say.json.gz" />
     <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" /><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>

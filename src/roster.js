@@ -23,7 +23,7 @@ const Roster = H => {
       ${r.days.length ? `<p class="sm mut">그보다 앞서 통치자를 정한 날: ${r.days.map(ko).join(', ')}. 그때 누가 뽑혔는지는 그 무렵의 세이브가 없어 알 수 없습니다.</p>` : ''}${(s.countries[c.id] || {}).nx ? `<p>다음 선거: ${ko(s.countries[c.id].nx)}</p>` : ''}<p class="sm mut">취임일과 재선 횟수는 게임이 연표에 적은 날짜로 셉니다.</p>`;
   }
   function pool(s) {
-    if (!Life.has(s)) return `<h3>모집 후보</h3>${OLDL}`; const l = s.pool.slice().sort((a, b) => a.clsName.localeCompare(b.clsName, LANG) || b.lvl - a.lvl);
+    if (!Life.has(s)) return `<h3>모집 후보</h3>${OLDL}`; const l = s.pool.slice().sort((a, b) => a.clsName.localeCompare(b.clsName, Lang.html) || b.lvl - a.lvl);
     return `<h3>모집할 수 있는 지도자 ${l.length}명</h3><p class="sm mut">저장한 순간의 후보 명단입니다. 게임이 몇 해마다 새로 바꿉니다.</p>${l.map(x => `<div class="item"><span class="r">${x.lvl}레벨</span><b>${esc(x.name)}</b><div class="mut sm">${esc([x.clsName, ...x.sub].join(', '))}${x.age !== null ? `, ${x.age}세` : ''}</div>${V.origin(s, x)}${x.traits.length ? `<div class="sm mut">${esc(x.traits.join(', '))}</div>` : ''}</div>`).join('')}`;
   }
   function html() { const s = cur(), c = emp(S.focus); if (!c) return ''; const top = seg(c.id); return top + { now, gone, rule, pool }[S.ld.v](s, c); }

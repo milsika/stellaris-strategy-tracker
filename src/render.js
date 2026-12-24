@@ -1,7 +1,7 @@
 // Territory geometry + galaxy map drawing (canvas 2D). All coordinates: X = -x, Y = +y (matches the in-game view).
 const Render = (() => {
   const INK = { bg: '#0f1729', bg2: '#16213a', line: '#33436a', text: '#ece7da', muted: '#9aa6bf', brass: '#d9b36c', alert: '#e8836f' };
-  const SERIF = '"A2Z","Malgun Gothic",sans-serif', SANS = SERIF;
+  const SERIF = Lang.font, SANS = SERIF;
   const FALLBACK = [[150, 158, 172], [128, 140, 160], [170, 160, 150]];
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -428,7 +428,7 @@ const Render = (() => {
     ctx.restore();
   }
 
-  function compact(v) { const a = Math.abs(v); if (LANG === 'en') { for (const [q, t] of [[1e9, 'B'], [1e6, 'M'], [1e4, 'K']]) if (a >= q) { const x = v / (q === 1e4 ? 1e3 : q); return x.toFixed(Math.abs(x) >= 100 ? 0 : 1).replace(/\.0$/, '') + t; } return (Math.round(v) || 0).toLocaleString('en-US'); } if (a >= 1e8) return (v / 1e8).toFixed(a >= 1e9 ? 0 : 1).replace(/\.0$/, '') + '억'; if (a >= 1e4) return (v / 1e4).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만'; return (Math.round(v) || 0).toLocaleString('ko-KR'); }
+  function compact(v) { const a = Math.abs(v), M = Lang.myriad; if (!M) { for (const [q, t] of [[1e9, 'B'], [1e6, 'M'], [1e4, 'K']]) if (a >= q) { const x = v / (q === 1e4 ? 1e3 : q); return x.toFixed(Math.abs(x) >= 100 ? 0 : 1).replace(/\.0$/, '') + t; } return (Math.round(v) || 0).toLocaleString('en-US'); } if (a >= 1e8) return (v / 1e8).toFixed(a >= 1e9 ? 0 : 1).replace(/\.0$/, '') + M[1]; if (a >= 1e4) return (v / 1e4).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + M[0]; return (Math.round(v) || 0).toLocaleString('en-US'); } // ten thousands and hundred millions where the language counts in them, thousands and millions elsewhere
   const dateNum = d => { const [y, m, dd] = String(d).split('.').map(Number); return y + ((m || 1) - 1) / 12 + ((dd || 1) - 1) / 360; };
   const dateKo = d => { const [y, m, dd] = String(d).split('.').map(Number); return `${y}년 ${m}월 ${dd}일`; };
 

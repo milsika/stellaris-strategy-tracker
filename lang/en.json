@@ -941,7 +941,7 @@
  "- 우리는 지금 전쟁 중이 아닙니다.": "- We are not at war.",
  "- 해당하는 전쟁이 없습니다.": "- No such wars.",
  "만나지 못한 제국이 낀 전쟁": "a war involving an empire we have not met",
- " 시작": " start",
+ "{0} 시작": "started {0}",
  "시작일 모름": "start date unknown",
  "- 전쟁 중 점령된 성계: {0}": "- Systems occupied in wars: {0}",
  "{0} 땅 {1}곳을 {2} 점령({3})": "{2} holds {1} of {0} ({3})",

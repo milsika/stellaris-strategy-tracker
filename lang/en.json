@@ -2256,8 +2256,8 @@
  "자주": "magenta",
  "분홍": "pink",
  "회색": "gray",
- "어두운 ": "dark ",
- "밝은 ": "light ",
+ "어두운 {0}": "dark {0}",
+ "밝은 {0}": "light {0}",
  "스텔라리스 전략 분석기 {0}이 세이브에서 뽑은 지도 자료입니다. 세력도 그림을 그릴 때 쓴 값과 같습니다.": "Map data taken from a save by Stellaris Strategy Tracker {0}. These are the values the map picture is drawn from.",
  "systems: 한 줄이 성계 하나입니다. x는 오른쪽으로, y는 아래쪽으로 갈수록 커지고(세력도 그림과 같은 방향) 은하 중심이 (0, 0)입니다.": "systems: one line per system. x grows to the right and y grows downward (the same way as the map picture), with the galactic center at (0, 0).",
  "lanes: 초광속 항로로 바로 이어진 성계의 id입니다. 두 성계 사이의 거리는 좌표가 아니라 항로를 몇 번 건너는지로 따집니다.": "lanes: the ids of the systems one hyperlane jump away. Measure the distance between two systems by counting hyperlane jumps, not by coordinates.",
@@ -2833,5 +2833,9 @@
  "처음 켤 때 시스템의 언어를 따라 한국어나 영어로 시작": "The first start follows the language of your system: Korean or English",
  "게임 폴더를 스팀에서 스스로 찾고, 찾지 못하면 \"게임 폴더 고르기\"로 직접 알려 줄 수 있음": "The game folder is found through Steam, and \"Pick the game folder\" lets you point at it when it is not found",
  "스팀으로 설치한 게임은 스스로 찾고, 찾지 못하면 게임이 설치된 폴더(localisation 폴더가 들어 있는 곳)를 골라 주세요.": "A game installed through Steam is found automatically; if it is not, pick the folder the game is installed in, the one that holds the localisation folder.",
- "게임이 설치된 폴더를 찾지 못하면 이름이 게임 안쪽의 영문 이름으로 보입니다. \"게임 폴더 고르기\"로 게임이 설치된 폴더를 알려 주면 됩니다. \"환경 설정\"의 \"설정\"에서도 바꿀 수 있습니다.": "If the folder the game is installed in is not found, names show under the game's internal names. Use \"Pick the game folder\" to point at the folder the game is installed in. You can also change it under \"Settings\" in \"Preferences\"."
+ "게임이 설치된 폴더를 찾지 못하면 이름이 게임 안쪽의 영문 이름으로 보입니다. \"게임 폴더 고르기\"로 게임이 설치된 폴더를 알려 주면 됩니다. \"환경 설정\"의 \"설정\"에서도 바꿀 수 있습니다.": "If the folder the game is installed in is not found, names show under the game's internal names. Use \"Pick the game folder\" to point at the folder the game is installed in. You can also change it under \"Settings\" in \"Preferences\".",
+ "stage:낮음": "Low",
+ "stage:보통": "Normal",
+ "stage:높음": "High",
+ "stage:끄기": "Off"
 }

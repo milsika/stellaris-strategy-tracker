@@ -21,9 +21,9 @@ To remove it, use "Installed apps" in the Windows settings. Your records stay un
 
 ## What it shows
 
-- **Galaxy map**: territories, systems, starbases, FTL inhibitors, fleets and nomad empires. Colours by empire, by attitude towards you, by federation and more. Moving along the timeline, borders flow from one record to the next.
+- **Galaxy map**: territories, systems, starbases, FTL inhibitors, fleets and nomad empires. Colors by empire, by attitude towards you, by federation and more. Moving along the timeline, borders flow from one record to the next.
 - **Overview**: what is urgent, what is worth a look and what you may have overlooked, such as resources about to run out, hostile fleets inside your borders, unsurveyed anomalies, idle ships and leaders.
-- **Rankings**: empires, blocs of federations and overlords, and the planets, sectors, fleets, defences and armies of every empire in one list, with your own best place.
+- **Rankings**: empires, blocs of federations and overlords, and the planets, sectors, fleets, defenses and armies of every empire in one list, with your own best place.
 - **Every empire in detail**: economy and budget, planets and sectors, population and rights, leaders with their history, research, construction, military, diplomacy, the Galactic Community and federations.
 - **Wars and routes**: both sides of every war with war goals, exhaustion and battles, where battles pile up, and an estimate of the way to an enemy capital with the starbases and inhibitors on it.
 - **History**: a chronicle of what happened year by year, changes between two records, and trends of any figure over the campaign.
@@ -35,9 +35,9 @@ While the program stays open during play, it records every new autosave and can 
 
 | | |
 |---|---|
-| ![Map only](docs/images/en_2_map.jpg) | ![Planets of all empires](docs/images/en_3_planets.jpg) |
-| ![Strongest fleets](docs/images/en_4_fleets.jpg) | ![Wars](docs/images/en_5_war.jpg) |
-| ![Economy](docs/images/en_6_economy.jpg) | ![Prompt builder](docs/images/en_8_prompt.jpg) |
+| ![The whole galaxy, save by save](docs/images/feature_1_galaxy_map.jpg) | ![Know what needs doing](docs/images/feature_2_overview.jpg) |
+| ![Every empire, side by side](docs/images/feature_3_rankings.jpg) | ![Any empire in detail](docs/images/feature_4_empires.jpg) |
+| ![Read the war before you fight it](docs/images/feature_5_wars.jpg) | ![Hand the situation to an AI](docs/images/feature_6_ai_prompt.jpg) |
 
 ## Languages
 
@@ -70,6 +70,6 @@ See [docs/BUILDING.md](docs/BUILDING.md). In short: `npm install` and `python3 m
 
 - The program's own code is under the [MIT License](LICENSE).
 - The font is A2Z (에이투지체) under the SIL Open Font License 1.1, and the program uses the Microsoft Edge WebView2 SDK. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- Stellaris is a trademark of Paradox Interactive AB. This is a personal fan project and is not affiliated with or endorsed by Paradox Interactive. It carries none of the game's texts or art, and it is of use only to people who own the game. A few small tables of numbers (technology tiers, weapon figures, habitability, diplomatic weight, map colours) were worked out from the game's files so that the program can do its sums.
+- Stellaris is a trademark of Paradox Interactive AB. This is a personal fan project and is not affiliated with or endorsed by Paradox Interactive. It carries none of the game's texts or art, and it is of use only to people who own the game. A few small tables of numbers (technology tiers, weapon figures, habitability, diplomatic weight, map colors) were worked out from the game's files so that the program can do its sums.
 
 Made by Milsika.

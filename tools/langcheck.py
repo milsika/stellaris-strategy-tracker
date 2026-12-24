@@ -7,7 +7,7 @@ import json, os, re, sys
 A = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PH = re.compile(r'\{(\d+)(?:([@#])([^}]*))?\}')
 TAG = re.compile(r'<[^<>]+>')
-WORDY = ('title', 'aria-label', 'placeholder', 'alt', 'data-tip')  # attributes that hold a text
+WORDY = ('title', 'aria-label', 'placeholder', 'alt', 'data-tip', 'label')  # attributes that hold a text
 KO = re.compile(r'[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]')
 SCRIPT = {'ru': re.compile(r'[\u0400-\u04ff]'), 'zh': re.compile(r'[\u4e00-\u9fff]'), 'ja': re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')}
 KANA = re.compile(r'[\u3040-\u309f\u30a1-\u30fa]')

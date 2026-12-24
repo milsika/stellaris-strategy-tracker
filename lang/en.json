@@ -525,7 +525,7 @@
  "성계 {0}곳, 함대 전투력 {1}": "{0#system#systems}, fleet power {1}",
  "주인 없음": "Unclaimed",
  "{0} 크기 {1}, 아직 개척하지 않음, {2} 성계": "{0}, size {1}, not colonized, in {2}",
- " 성계": " system",
+ "{0} 성계": "{0} system",
  "{0} {1}레벨": "{0}, level {1}",
  "수송선": "Transports",
  "전투력 {0}": "power {0}",

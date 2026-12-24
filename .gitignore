@@ -7,3 +7,6 @@ tests/harness/bin/
 tests/harness/obj/
 setup/*.exe
 __pycache__/
+desk/bin/
+desk/obj/
+desk/res/*.gz

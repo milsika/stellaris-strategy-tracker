@@ -1,0 +1,21 @@
+Third-party notices
+===================
+
+The Linux and macOS downloads of Stellaris Strategy Tracker carry the parts below.
+Their full license texts are in the "licenses" folder next to this file.
+
+A2Z (에이투지체) font
+  Copyright © 2026 PT&. Designer: Lee Juim. Latin glyphs from Outfit by Smartsheet Inc
+  and Rodrigo Fuenzalida. Licensed under the SIL Open Font License, Version 1.1.
+  The font files are embedded unchanged, in WOFF2 form.
+
+.NET runtime @RUNTIME@
+  Copyright (c) .NET Foundation and Contributors. Licensed under the MIT license.
+  The runtime is inside the program file, so the program needs no .NET installed.
+  It comes with third-party notices of its own, kept here unchanged.
+
+Stellaris
+  Stellaris is a trademark of Paradox Interactive AB. This program is a personal fan
+  project, not affiliated with or endorsed by Paradox Interactive. It carries none of
+  the game's texts or art; the small tables of numbers inside it were worked out from
+  the game's files.

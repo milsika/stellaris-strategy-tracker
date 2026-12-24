@@ -17,7 +17,8 @@ const Tools = H => {
   function chg() {
     const s = cur(), l = before(S.i), b = base(); if (!b) return `<p>지금 보고 있는 시점보다 앞선 기록이 없어 비교할 수 없습니다.</p><p class="mut">같은 캠페인의 세이브를 두 개 이상 열거나, 아래 시간 줄에서 뒤쪽 시점을 고르세요.${window.host ? ' 프로그램을 켜 둔 채 플레이하면 자동 저장이 쌓이면서 채워집니다.' : ''}</p>`; const E = events(b, s, S.focus);
     const head = `<h3>${esc(ko(b.meta.date))}부터 ${esc(ko(s.meta.date))}까지</h3><div class="row"><label for="chB">비교할 기록</label><select id="chB"><option value="prev" ${S.chg.base === 'prev' ? 'selected' : ''}>바로 앞 기록</option>${[...l].reverse().map(x => `<option value="${esc(x.meta.date)}" ${S.chg.base === x.meta.date ? 'selected' : ''}>${esc(ko(x.meta.date))}</option>`).join('')}</select><button data-ask="change">이 변화로 프롬프트 만들기</button></div>`;
-    const body = Object.keys(Diff.GROUPS).map(g => { const q = E.filter(e => e.g === g); return q.length ? `<h3>${Diff.GROUPS[g].replace('우리', S.focus === s.meta.player ? '우리' : '이 나라')}</h3>${q.map(e => `<div class="ev lv${e.lv}">${e.won ? WON : LV[e.lv]}<span>${rich(b, s, e.t)}</span></div>`).join('')}` : ''; }).join('');
+    const THEIRS = { land: '이 나라 영토', eco: '이 나라 경제', col: '이 나라 행성', mil: '이 나라 군사' };
+    const body = Object.keys(Diff.GROUPS).map(g => { const q = E.filter(e => e.g === g); return q.length ? `<h3>${S.focus === s.meta.player ? Diff.GROUPS[g] : THEIRS[g] || Diff.GROUPS[g]}</h3>${q.map(e => `<div class="ev lv${e.lv}">${e.won ? WON : LV[e.lv]}<span>${rich(b, s, e.t)}</span></div>`).join('')}` : ''; }).join('');
     return `${head}<p style="margin-top:12px">${E.length ? tally(E) : '눈에 띄는 변화가 없습니다.'}</p>${body}${H.moved(b, s)}<p class="sm mut">세이브에 남은 두 시점의 상태만 비교합니다. 그 사이에 있었다가 사라진 일은 나오지 않습니다. 아직 만나지 못한 나라의 소식은 뺐습니다.${(b.v || 1) < 3 ? ' 앞 기록이 옛 형식이라 일부 항목은 비교하지 못했습니다.' : ''}</p>`;
   }
 

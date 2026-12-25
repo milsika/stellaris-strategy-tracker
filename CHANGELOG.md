@@ -1,5 +1,21 @@
 # Changes
 
+## 1.9.0
+
+- Eight more languages: German, French, Spanish, Brazilian Portuguese, Polish, Russian, Simplified Chinese and Japanese, beside Korean and English. The first start follows the language of your system (a system in Traditional Chinese starts in English), and you can switch under Settings. The Windows setup, the notices of the program and the prompt speak the ten languages too. **The eight new translations were written without review by native speakers.** Corrections are welcome as issues.
+- Game terms in each language are worded as the game words them, and the names of empires, leaders, wars and the like are read from the game's own files in that language, as before.
+- Names are put together by the grammar the game's name files carry for each language. Russian names take their case and gender, where raw marks such as "$2&gen$" would have shown, German joins an adjective and its noun with a hyphen, French, Spanish and Portuguese put the noun first, and Chinese leaves no gap. Korean and English names read exactly as in 1.8.0.
+- Fixed: a name the game writes in several forms was dropped as "too long" when the forms together passed 72 characters, so such names showed under their internal English names. Each form is now measured by itself.
+- Letters the A2Z font does not have come from two more fonts: Outfit for the Latin letters of the new languages and Onest for Cyrillic, both cut down and scaled to match. Digits stay with A2Z, so numbers look the same in every language. Chinese and Japanese use the fonts of your system.
+- Large numbers are shortened the way each language counts: 만 and 억 in Korean, 万 and 億 in Japanese, 万 and 亿 in Chinese, K, M and B elsewhere.
+- Screens fit themselves to long words. A table too wide for the panel first lets its headings break into lines, then sets them smaller, and only then breaks text inside cells; tables with many number columns turn their headings upright; a row of switches too long for the panel continues on a second line; the menu and the notice labels are as wide as their longest word.
+- Fixed: in the research comparison, long empire names ran into the numbers beside them. It is now a table that turns its headings upright when it is too wide. This showed in English in 1.8.0 too.
+- Pictures keep whole lines: the one-page report and the notes under a map set a line that is too long in smaller type first, down to four fifths, and cut it short only after that. The comparison picture uses the font of the language.
+- Fixed: since 1.7.0 one line of the page was cut off by a remark written in the middle of it. Because of it the records of the open campaign were read from storage again each time instead of being kept at hand, and a campaign without records was not turned away.
+- Several English texts were corrected: tab names quoted in help and notices match the real buttons, and one thing has one word (outpost, stockpile, defenders, map).
+- "What's new" in the eight new languages starts with this version; earlier versions are listed in Korean and English only.
+- Records keep format 13. The list of game names is read again once after the update, because it now holds the forms of every name.
+
 ## 1.8.0
 
 - New Ideologies tab for the ideologies of game version 4.6: the Ideological Strength and Momentum of an empire's Official Ideology, the pops that follow each ideology, the ideology that leads in its territory, and ideologies and ethics by planet and by species. "All empires compared" lists every ideology in the galaxy and compares strength, followers, territory and the ethics of the pops across empires.

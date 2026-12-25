@@ -1,6 +1,6 @@
 ; Stellaris Strategy Tracker setup, for the current user only, no administrator prompt. Up to version 1.6 the folders, the registry key and the exe carried the earlier name, Save Atlas:
 ; such a version is taken away here, and its records stay where they are (the program copies them over at its first start).
-; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.8.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
+; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.9.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
@@ -56,6 +56,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2026 ${MAKER}"
 ; the first language is the one for a Windows in any language not listed here
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Korean"
+!include "lang.nsh" ; the other languages, written by make.py from lang/*_host.json
 
 LangString T_NAME ${LANG_ENGLISH} "${EN}"
 LangString T_NAME ${LANG_KOREAN} "${KO}"
@@ -107,6 +108,15 @@ FunctionEnd
 !insertmacro WAITCLOSED "un."
 
 Function .onInit
+  ; Chinese in traditional characters gets English, as in the program: the texts exist in simplified characters only
+  ${If} $LANGUAGE == 2052
+    System::Call 'kernel32::GetUserDefaultUILanguage() i .r0'
+    ${If} $0 == 1028
+    ${OrIf} $0 == 3076
+    ${OrIf} $0 == 5124
+      StrCpy $LANGUAGE 1033
+    ${EndIf}
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "$(T_64)" /SD IDOK
     Quit
@@ -243,6 +253,8 @@ Section "Uninstall"
   Delete "$INSTDIR\licenses\WebView2 SDK NOTICE.txt"
   Delete "$INSTDIR\licenses\WebView2 SDK.txt"
   Delete "$INSTDIR\licenses\A2Z font OFL.txt"
+  Delete "$INSTDIR\licenses\Outfit font OFL.txt"
+  Delete "$INSTDIR\licenses\Onest font OFL.txt"
   Delete "$INSTDIR\licenses\에이투지체 OFL.txt"
   RMDir "$INSTDIR\licenses"
   Delete "$INSTDIR\uninstall.exe"

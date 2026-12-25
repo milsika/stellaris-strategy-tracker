@@ -1,0 +1,166 @@
+[
+ [
+  "<h1>스텔라리스 전략 분석기</h1>",
+  "<h1>Stellaris Strategy Tracker</h1>"
+ ],
+ [
+  "aria-label=\"캠페인\"",
+  "aria-label=\"Campaña\""
+ ],
+ [
+  "이름 찾기 (Ctrl+F)",
+  "Buscar un nombre (Ctrl+F)"
+ ],
+ [
+  "성계, 행성, 나라, 지도자, 함대 이름 찾기",
+  "Buscar un sistema, planeta, imperio, líder o flota"
+ ],
+ [
+  "찾은 이름",
+  "Nombres encontrados"
+ ],
+ [
+  "세이브 파일 추가",
+  "Añadir partidas guardadas"
+ ],
+ [
+  "세이브 폴더 열기",
+  "Abrir carpeta de partidas"
+ ],
+ [
+  "쌓아 둔 기록 관리",
+  "Gestionar los registros guardados"
+ ],
+ [
+  ">기록 관리<",
+  ">Registros<"
+ ],
+ [
+  "언어, 알림, 사용법, 버전 정보",
+  "Idioma, alertas, cómo se usa, versión"
+ ],
+ [
+  ">환경 설정<",
+  ">Ajustes<"
+ ],
+ [
+  "은하 세력도",
+  "Mapa de la galaxia"
+ ],
+ [
+  "새 자동 저장 소식",
+  "Novedades de los nuevos guardados automáticos"
+ ],
+ [
+  "성계 정보",
+  "Ficha del sistema"
+ ],
+ [
+  " 성계 이름(확대할 때)",
+  " Nombres de sistemas (al acercar)"
+ ],
+ [
+  " 초광속 억제기",
+  " Inhibidores UL"
+ ],
+ [
+  "checked> 함대<",
+  "checked> Flotas<"
+ ],
+ [
+  " NPC 세력",
+  " Potencias no jugadoras"
+ ],
+ [
+  " 유랑 제국 영역",
+  " Imperios nómadas"
+ ],
+ [
+  " 관문과 웜홀",
+  " Portales y agujeros de gusano"
+ ],
+ [
+  " 점령 중인 성계",
+  " Sistemas ocupados"
+ ],
+ [
+  " 바뀐 성계",
+  " Sistemas que cambiaron"
+ ],
+ [
+  " 못 만난 제국 가리기",
+  " Ocultar imperios no conocidos"
+ ],
+ [
+  "지도 색 <",
+  "Colores del mapa <"
+ ],
+ [
+  "표시 고르기",
+  "Marcas"
+ ],
+ [
+  "표시 설명",
+  "Leyenda"
+ ],
+ [
+  "전체 보기",
+  "Toda la galaxia"
+ ],
+ [
+  "세이브를 놓으면<br>은하 지도가 그려집니다",
+  "Suelta aquí una partida guardada<br>para dibujar su galaxia"
+ ],
+ [
+  "세이브 파일(.sav)을 이 창에 끌어다 놓거나, 세이브 폴더를 열어 캠페인을 고르세요.",
+  "Arrastra partidas guardadas (.sav) a esta ventana, o abre tu carpeta de partidas guardadas y elige una campaña."
+ ],
+ [
+  "여러 개를 넣으면 시간 순서로 이어집니다.",
+  "Varias partidas guardadas se unen en una línea de tiempo."
+ ],
+ [
+  "<h2>스텔라리스 전략 분석기</h2><p>기록을 여는 중입니다</p>",
+  "<h2>Stellaris Strategy Tracker</h2><p>Abriendo tus registros</p>"
+ ],
+ [
+  "파일 고르기",
+  "Elegir archivos"
+ ],
+ [
+  "보통 위치: 문서 › Paradox Interactive › Stellaris › save games<br>파일은 이 컴퓨터 안에서만 읽고, 원본은 바꾸지 않습니다.",
+  "Ubicación habitual: Documentos › Paradox Interactive › Stellaris › save games<br>Los archivos solo se leen en este equipo y nunca se modifican."
+ ],
+ [
+  "aria-label=\"시간\"",
+  "aria-label=\"Línea de tiempo\""
+ ],
+ [
+  ">재생<",
+  ">Reproducir<"
+ ],
+ [
+  "세이브 고르기",
+  "Elegir una partida"
+ ],
+ [
+  "살펴볼 제국",
+  "Imperio que ver"
+ ],
+ [
+  ">내 제국<",
+  ">Mi imperio<"
+ ],
+ [
+  "세이브를 넣으면 순위, 경제, 행성, 군사, 외교 관계가 여기에 나옵니다.",
+  "Añade partidas guardadas para ver aquí clasificaciones, economía, planetas, fuerzas militares y diplomacia."
+ ],
+ [
+  "지도와 오른쪽 화면의 너비 조절",
+  "Ancho del mapa y del panel lateral"
+ ],
+ [
+  " 내 메모와 별표",
+  " Mis notas y estrellas"
+ ]
+]

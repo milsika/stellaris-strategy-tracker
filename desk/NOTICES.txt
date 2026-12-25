@@ -9,6 +9,14 @@ A2Z (에이투지체) font
   and Rodrigo Fuenzalida. Licensed under the SIL Open Font License, Version 1.1.
   The font files are embedded unchanged, in WOFF2 form.
 
+Outfit and Onest fonts
+  Outfit: Copyright 2021 The Outfit Project Authors. Onest: Copyright 2021 The Onest
+  Project Authors. Both licensed under the SIL Open Font License, Version 1.1.
+  They supply the letters the A2Z font does not have: Outfit for German, French,
+  Spanish, Portuguese and Polish, Onest for Russian. Both were changed for this
+  program: fixed at three weights, cut down to the letters and punctuation in use,
+  and scaled to the height of A2Z.
+
 .NET runtime @RUNTIME@
   Copyright (c) .NET Foundation and Contributors. Licensed under the MIT license.
   The runtime is inside the program file, so the program needs no .NET installed.

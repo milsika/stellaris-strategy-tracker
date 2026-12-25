@@ -10,3 +10,4 @@ __pycache__/
 desk/bin/
 desk/obj/
 desk/res/*.gz
+setup/lang.nsh

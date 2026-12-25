@@ -1,7 +1,7 @@
 // The one-page report: the map, the key numbers and what matters now for one empire, drawn on one canvas
 // so that it can be saved as a picture, shared or printed. Everything is laid out on a sheet 2000 wide and 1414 high.
 const Brief = (() => {
-  const SANS = '"A2Z","Malgun Gothic",sans-serif', GOOD = '#86c7a4', RATIO = 1414 / 2000;
+  const SANS = Lang.font, GOOD = '#86c7a4', RATIO = 1414 / 2000;
   // the lines of a text that fit a width, broken between words; past `max` lines the last one ends in an ellipsis
   function wrap(ctx, t, w, max = 2) {
     const out = []; let line = '';
@@ -13,7 +13,9 @@ const Brief = (() => {
     if (line) out.push(line); if (out.length <= max) return out;
     let last = out[max - 1]; while (last.length > 1 && ctx.measureText(last + '…').width > w) last = last.slice(0, -1); return [...out.slice(0, max - 1), last + '…'];
   }
-  function fit(ctx, t, x, y, w) { if (ctx.measureText(t).width <= w) { ctx.fillText(t, x, y); return; } let s = String(t); while (s.length > 1 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); ctx.fillText(s + '…', x, y); }
+  // one line in a given room: a text too long for it is first set smaller, down to four fifths of its size, and only then cut short
+  function fit(ctx, t, x, y, w) { const k = w / ctx.measureText(t).width; if (k >= 1) { ctx.fillText(t, x, y); return; } const f = ctx.font, m = /(\d+(?:\.\d+)?)px/.exec(f); if (m) ctx.font = f.replace(m[0], (+m[1] * Math.max(k * .99, .8)).toFixed(2) + 'px');
+    let s = String(t); if (ctx.measureText(s).width > w) { while (s.length > 1 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); s += '…'; } ctx.fillText(s, x, y); ctx.font = f; }
 
   // o: { snap, prev, id, pal, rivals (the countries a rank counts), ok (may this country be named), map(ctx, box), alerts [[level, text]], news [[level, text]], goals [text], ver, fog }
   function draw(canvas, o) {

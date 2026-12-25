@@ -70,7 +70,11 @@ While the program stays open during play, it records every new autosave and can 
 
 ## Languages
 
-Korean and English. The first start follows the language of your system, and you can switch under Settings. More of the languages Stellaris supports are planned.
+Korean, English, German, French, Spanish, Brazilian Portuguese, Polish, Russian, Simplified Chinese and Japanese. The first start follows the language of your system, and you can switch under Settings.
+
+The translations other than Korean and English were written without review by native speakers. If something reads wrong or awkward, please open an issue with the text and the language; a correction is a change of one line in `lang/<code>.json`.
+
+Names of empires, leaders, technologies and the like are not part of the program. They are read from your own game in the language you chose, so they appear as the game shows them.
 
 ## Your data
 
@@ -88,6 +92,7 @@ Korean and English. The first start follows the language of your system, and you
 - Some things are not in a save and are therefore estimated or left out: research progress and time left, the combat strength of armies, storage limits.
 - Names that exist neither in your language nor in English, mostly from mods, appear under their internal names.
 - Names typed in the game, such as renamed planets, stay as they were typed in every language.
+- In languages with cases and genders, names take the forms the game's name files give. This was checked most with the German and Russian files of the game. If a name shows marks such as `$1$` or `&!`, please report it with the language.
 
 ## Reporting a problem
 

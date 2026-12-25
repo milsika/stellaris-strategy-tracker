@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework><OutputType>WinExe</OutputType><AssemblyName>StellarisStrategyTracker</AssemblyName><RootNamespace>StellarisStrategyTracker</RootNamespace><LangVersion>latest</LangVersion><PlatformTarget>x64</PlatformTarget><Optimize>true</Optimize><DebugType>none</DebugType>
-    <Version>1.8.0</Version><AssemblyTitle>Stellaris Strategy Tracker</AssemblyTitle><Product>Stellaris Strategy Tracker</Product><Description>Shows Stellaris saves as maps, tables and AI prompts</Description><Company>Milsika</Company><Copyright>© 2026 Milsika</Copyright><NeutralLanguage>en</NeutralLanguage>
+    <Version>1.9.0</Version><AssemblyTitle>Stellaris Strategy Tracker</AssemblyTitle><Product>Stellaris Strategy Tracker</Product><Description>Shows Stellaris saves as maps, tables and AI prompts</Description><Company>Milsika</Company><Copyright>© 2026 Milsika</Copyright><NeutralLanguage>en</NeutralLanguage>
     <ApplicationIcon>icon.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest><EnableDefaultItems>false</EnableDefaultItems><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs" /><None Include="app.config" /><EmbeddedResource Include="res/index.html.gz" LogicalName="index.html.gz" /><EmbeddedResource Include="res/check.js.gz" LogicalName="check.js.gz" />
+    <Compile Include="*.cs" /><None Include="app.config" /><EmbeddedResource Include="res/index.html.gz" LogicalName="index.html.gz" /><EmbeddedResource Include="res/check.js.gz" LogicalName="check.js.gz" /><EmbeddedResource Include="res/say.json.gz" LogicalName="say.json.gz" />
     <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" /><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>

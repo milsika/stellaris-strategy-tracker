@@ -18,9 +18,15 @@ npm install
 python3 make.py
 ```
 
-`build.py` joins the files in `src/` into one HTML file, `out/index.html`, in Korean and English. `make.py` runs it and puts the result, compressed, into `app/res/` together with the self-check script.
+`build.py` joins the files in `src/` into one HTML file, `out/index.html`, which holds the page once for each of the ten languages. `make.py` runs it and puts the result, compressed, into `app/res/` together with the self-check script.
 
-The source texts are written in Korean. `tr.js` replaces them with the English texts in `en.json` (and `en_body.json` for `src/body.html`) while building, and the build stops with a list when a text has no translation yet.
+The source texts are written in Korean. For every other language `tr.js` replaces them with the texts in `lang/<code>.json` (and `lang/<code>_body.json` for `src/body.html`) while building, and the build stops with a list when a text has no translation yet. `lang/<code>_host.json` holds the texts of the Windows program and of the setup; `make.py` writes them into `app/res/say.json.gz` and `setup/lang.nsh`.
+
+- The key of a text is its Korean source text, and a whole template literal is one key. `file:key` (for example `brief:…`) gives a text that applies in that one source file only, for places with less room.
+- `lang/langs.json` describes each language: its name, fonts, how many forms a counted noun has (`{0#one#many}` in the texts), month names, the units for large numbers, the colon, and from which version on "What's new" is shown.
+- `python3 tools/langcheck.py [code ...]` compares each translation with the English one: the same placeholders, markup and line breaks, no Korean left, counted nouns in the forms the language needs. `node tools/langclash.js .` looks for names that two different things share after translation where the code tells them apart.
+- `SST_LANGS=ko,de python3 make.py` builds a few languages only and `SST_DRAFT=1` shows English for texts not translated yet. Both are for a quick look while working, never for a release.
+- A new language needs its three files in `lang/`, an entry in `lang/langs.json` (which also names the language of the setup and the game's folder for that language), and the game's folder name in `Tongue` in `app/Names.cs`.
 
 ## 2. The program
 
@@ -36,7 +42,7 @@ The result is in `app/bin/Release/net48/`: `StellarisStrategyTracker.exe`, its `
 ## 3. The setup
 
 ```
-makensis -INPUTCHARSET UTF8 -DVERSION=1.8.0 -DBIN=<full path of app/bin/Release/net48> -DOUT=<full path of the setup exe to make> setup/setup.nsi
+makensis -INPUTCHARSET UTF8 -DVERSION=1.9.0 -DBIN=<full path of app/bin/Release/net48> -DOUT=<full path of the setup exe to make> setup/setup.nsi
 ```
 
 Add `-DURL=<page of the program>` to have that address shown in the Windows list of installed apps. On Linux, set `LANG=C.UTF-8` for makensis.
@@ -61,7 +67,7 @@ To try a change quickly on Linux: `dotnet publish desk/desk.csproj -c Release -r
 
 - `src/app.js` is the page's main part; most tabs have a file of their own (`board.js` overview, `tops.js` rankings, `wars.js`, `prompt.js`, and so on). `src/model.js` turns a save into a record, running in a worker (`src/worker.js`), with `src/pdx.js` as the reader of the game's file format.
 - `app/Host.cs` answers the page's requests; the page can only ask for what is listed there. `app/Finder.cs` finds saves, `app/Names.cs` reads names from the installed game and mods, `app/Records.cs` keeps the records, `app/MainForm.cs` is the window.
-- `tools/` holds the scripts that work the tables in `src/*.json` out from a game folder (`python3 tools/build_tech.py <Stellaris/common> src/tech.json`, and likewise for the others). Run them again after a game update that changes technologies, weapons, habitability or diplomatic weight.
+- `tools/` holds the scripts that work the tables in `src/*.json` out from a game folder (`python3 tools/build_tech.py <Stellaris/common> src/tech.json`, and likewise for the others). Run them again after a game update that changes technologies, weapons, habitability or diplomatic weight. `tools/fonts.py` makes the cut-down Outfit and Onest fonts in `fonts/` from the fonts as Google Fonts serves them; it only has to run again when letters are added.
 - `tests/harness` runs the program's own request handling behind a small local server on Linux, so the page can be tried in Chrome as it runs in the window. `tests/desk.js` tries the Linux edition itself in Chrome, Firefox and WebKitGTK. See `tests/README.md`.
 - A table wider than its panel gets its column headers turned upright by `fit()` in `src/app.js`. The headers are measured lying flat and then rotated as a whole, because upright writing (`writing-mode`) does not come out the same in every browser.
 

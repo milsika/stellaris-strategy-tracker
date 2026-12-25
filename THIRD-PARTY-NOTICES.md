@@ -7,6 +7,11 @@ Stellaris Strategy Tracker is distributed with the parts below. Their full licen
 Copyright © 2026 PT&. Designer: Lee Juim. Latin glyphs from Outfit by Smartsheet Inc and Rodrigo Fuenzalida.
 Licensed under the SIL Open Font License, Version 1.1. The font files are embedded unchanged, in WOFF2 form (`fonts/`).
 
+## Outfit and Onest fonts
+
+Outfit: Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts). Onest: Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest).
+Both are licensed under the SIL Open Font License, Version 1.1. They supply the letters the A2Z font does not have: Outfit for German, French, Spanish, Portuguese and Polish, Onest for Russian. Both were changed for this program by `tools/fonts.py`: fixed at three weights, cut down to the letters and punctuation in use, and scaled so their capitals are as tall as A2Z's (`fonts/Outfit-*.woff2`, `fonts/Onest-*.woff2`). Chinese and Japanese use the fonts of your system.
+
 ## Microsoft Edge WebView2 SDK
 
 Copyright (C) Microsoft Corporation. All rights reserved.

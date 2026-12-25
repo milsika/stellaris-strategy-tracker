@@ -5,7 +5,7 @@ const MapData = (() => {
   const at = y => [Math.round(-y.x), Math.round(y.y)];
   // a rough word for a map colour, for a reader who has the picture beside the data
   const TONES = [[14, '빨강'], [42, '주황'], [68, '노랑'], [100, '연두'], [165, '초록'], [195, '청록'], [222, '하늘색'], [255, '파랑'], [285, '보라'], [325, '자주'], [346, '분홍'], [361, '빨강']];
-  const tone = c => (!c ? '' : c.s < .13 ? '회색' : (c.l < .32 ? '어두운 ' : c.l > .56 ? '밝은 ' : '') + TONES.find(t => c.h * 360 < t[0])[1]);
+  const tone = c => { if (!c) return ''; if (c.s < .13) return '회색'; const t = TONES.find(q => c.h * 360 < q[0])[1]; return c.l < .32 ? `어두운 ${t}` : c.l > .56 ? `밝은 ${t}` : t; };
   const hex = c => { if (!c) return ''; const f = n => { const k = (n + c.h * 12) % 12, a = c.s * Math.min(c.l, 1 - c.l); return Math.round(255 * (c.l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return `#${f(0)}${f(8)}${f(4)}`; };
 
   // what a system holds that the save keeps elsewhere: whose capital it is and how many colonies lie in it

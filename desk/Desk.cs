@@ -61,8 +61,8 @@ static class Desk {
     }
     static string Real(string dir) { try { var d = new DirectoryInfo(dir); if (!d.Exists) return null; var t = d.ResolveLinkTarget(true); return Path.GetFullPath(t != null ? t.FullName : d.FullName).TrimEnd('/'); } catch (Exception) { return null; } }
     static string Tongue() { // the language of this computer, for the first start
-        if (Mac) { var m = Regex.Match(Out("defaults", new[] { "read", "-g", "AppleLanguages" }, 3000) ?? "", "\"?([A-Za-z]{2,3})[-_\"\\s,]"); if (m.Success) return m.Groups[1].Value.ToLowerInvariant(); }
-        foreach (var n in new[] { "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG" }) { var v = Environment.GetEnvironmentVariable(n) ?? ""; var m = Regex.Match(v, "^([A-Za-z]{2,3})(?:[_.@:-]|$)"); if (m.Success && v != "POSIX") return m.Groups[1].Value.ToLowerInvariant(); }
+        if (Mac) { var m = Regex.Match(Out("defaults", new[] { "read", "-g", "AppleLanguages" }, 3000) ?? "", "\"?([A-Za-z]{2,3}(?:[-_][A-Za-z0-9]+)*)[\"\\s,]"); if (m.Success) return m.Groups[1].Value; }
+        foreach (var n in new[] { "LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG" }) { var v = Environment.GetEnvironmentVariable(n) ?? ""; var m = Regex.Match(v, "^([A-Za-z]{2,3}(?:[_-][A-Za-z0-9]+)*)(?:[.@:]|$)"); if (m.Success && v != "POSIX") return m.Groups[1].Value; }
         return "en";
     }
     static string Key(string file) { // made once per installation; without it the server answers nobody

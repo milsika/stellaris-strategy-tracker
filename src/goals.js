@@ -11,9 +11,9 @@ const Goals = (() => {
   function value(s, id, k) { const c = s && s.countries[id], r = res(k); if (!c) return null; if (r) { if (!c.econ) return null; const v = c.econ[r[0] === 'st' ? 'stock' : 'net'][r[1]]; return v === undefined ? (r[0] === 'nt' ? 0 : null) : v; } const v = KIND[k] ? KIND[k][1](c) : null; return typeof v === 'number' && isFinite(v) ? v : null; }
   function name(s, k) { const r = res(k); if (!r) return KIND[k] ? KIND[k][0] : ''; const w = Budget.resName(s, r[1]); return r[0] === 'st' ? `${w} 비축` : `${w} 한 달 수지`; }
 
-  // numbers as people write them: 10만, 1.5만, 3억, 100,000, 100k
-  const UNIT = { 천: 1e3, 만: 1e4, 억: 1e8, k: 1e3, m: 1e6, b: 1e9 };
-  function read(t) { let q = String(t).trim().replace(/[,\s]/g, '').toLowerCase(), v = 0, any = false; const neg = q[0] === '-'; if (neg || q[0] === '+') q = q.slice(1); while (q) { const m = /^(\d+(?:\.\d+)?|\.\d+)([천만억kmb])?/.exec(q); if (!m) return null; v += +m[1] * (UNIT[m[2]] || 1); any = true; q = q.slice(m[0].length); if (q && !m[2]) return null; } return any && isFinite(v) ? Math.round(v * (neg ? -10 : 10)) / 10 : null; }
+  // numbers as people write them: 10만, 1.5만, 3억, 100,000, 100k, 10万, 3亿, 3億
+  const UNIT = { 천: 1e3, 만: 1e4, 억: 1e8, k: 1e3, m: 1e6, b: 1e9, 千: 1e3, 万: 1e4, 亿: 1e8, 億: 1e8 };
+  function read(t) { let q = String(t).trim().replace(/[,\s]/g, '').toLowerCase(), v = 0, any = false; const neg = q[0] === '-'; if (neg || q[0] === '+') q = q.slice(1); while (q) { const m = /^(\d+(?:\.\d+)?|\.\d+)([천만억kmb千万亿億])?/.exec(q); if (!m) return null; v += +m[1] * (UNIT[m[2]] || 1); any = true; q = q.slice(m[0].length); if (q && !m[2]) return null; } return any && isFinite(v) ? Math.round(v * (neg ? -10 : 10)) / 10 : null; }
   const small = v => (Math.round(v * 10) / 10).toLocaleString('ko-KR'); const say = v => (Math.abs(v) < 100 ? small(v) : Render.compact(v)); // for figures that are measured
   const exact = v => { const c = Render.compact(v); return Math.abs(v) >= 100 && read(c) === v ? c : small(v); }; // for the figure the player wrote
   const title = (s, g) => `${name(s, g.k)} ${exact(g.n)}${down(g.k) ? ' 이하' : ''}`;

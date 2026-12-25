@@ -12,7 +12,7 @@ src = {n: strip(rd(f'{A}src/{n}.js')) for n in ['pdx', 'loc', 'model', 'unzip', 
 VERSION, BUILT = '1.9.0', '2026-12-25'
 # where the program is published; empty until the pages exist, and the buttons that lead there stay away
 GITHUB = 'https://github.com/milsika/stellaris-strategy-tracker'
-LINKS = {'home': GITHUB + '/releases/latest', 'issues': GITHUB + '/issues', 'workshop': ''}
+LINKS = {'home': GITHUB + '/releases/latest', 'issues': GITHUB + '/issues', 'workshop': 'https://steamcommunity.com/sharedfiles/filedetails/?id=3862675773'}
 HAB = 'Hab.setTable(' + rd(A + 'src/hab.json').strip() + ');'
 def scripts(lang, src, worker_js, app_js):
     js = lambda v: json.dumps(v, ensure_ascii=False); tongue = f'const LANG = {js(lang)}, LANGS = {js([[m["code"], m["name"]] for m in LANGS])}, LM = {js({k: v for k, v in META[lang].items() if k in ("html", "font", "faces", "wide", "myriad", "tok", "sheet", "months", "since", "colon")})}'

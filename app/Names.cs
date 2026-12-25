@@ -2,7 +2,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions;
 
 static class Names {
-    const string Format = "6"; const long Big = 48 << 20; const int Few = 8000; const RegexOptions Opt = RegexOptions.CultureInvariant | RegexOptions.Compiled;
+    const string Format = "7"; const long Big = 48 << 20; const int Few = 8000; const RegexOptions Opt = RegexOptions.CultureInvariant | RegexOptions.Compiled;
     static readonly Regex Line = new Regex("^\\s*\"?([A-Za-z0-9_.\\-%:'@]+?)\"?:[0-9]*\\s*\"(.*)\"\\s*(#.*)?$", Opt), Not = new Regex("(_desc|_tt|_tooltip|_effects?|_flavor|_DESC|_TT|_TOOLTIP|_delayed|_req|_requirement)$|^(mod_|MOD_|sm_tooltip|tutorial|TUTORIAL|ACTION_|requires_|cheat)", Opt);
     // the game's own names for the languages; a language the page does not come in yet costs nothing here
     public static readonly Dictionary<string, string> Tongue = new Dictionary<string, string> { { "ko", "korean" }, { "en", "english" }, { "de", "german" }, { "fr", "french" }, { "es", "spanish" }, { "pt", "braz_por" }, { "pl", "polish" }, { "ru", "russian" }, { "ja", "japanese" }, { "zh", "simp_chinese" } };
@@ -36,7 +36,8 @@ static class Names {
         };
         try { foreach (var d in new DirectoryInfo(root).GetDirectories()) if (Regex.IsMatch(d.Name, "^locali[sz]ation", RegexOptions.IgnoreCase)) walk(d, "", 0); } catch (Exception) { /* the mod's folder is gone */ } return l.OrderBy(f => f.R, StringComparer.Ordinal).ToList();
     }
-    static void Lines(string p, Action<string, string> all, Action<string, string> put) { foreach (var ln in Text(p).Split('\n')) { var m = Line.Match(ln.TrimEnd('\r')); if (!m.Success) continue; var v = m.Groups[2].Value; if (v.EndsWith("\"", StringComparison.Ordinal) && !v.EndsWith("\\\"", StringComparison.Ordinal)) v = v.Substring(0, v.Length - 1); v = v.Replace("\\\"", "\""); all(m.Groups[1].Value, v); if (Long(v) || v.Contains("\\n") || v.Trim() == "" || Not.IsMatch(m.Groups[1].Value)) continue; put(m.Groups[1].Value, v); } }
+    static void Lines(string p, Action<string, string> all, Action<string, string> put) { foreach (var ln in Text(p).Split('\n')) { var m = Line.Match(ln.TrimEnd('\r')); if (!m.Success) continue; var v = m.Groups[2].Value; if (v.EndsWith("\"", StringComparison.Ordinal) && !v.EndsWith("\\\"", StringComparison.Ordinal)) v = v.Substring(0, v.Length - 1); v = v.Replace("\\\"", "\""); all(m.Groups[1].Value, v); if (m.Groups[1].Value.StartsWith("TIMELINE_", StringComparison.Ordinal)) { var one = v.Split(new[] { "\\n" }, StringSplitOptions.None)[0].Trim(); if (one != "" && !Long(one)) put(m.Groups[1].Value, one); continue; } if (Long(v) || v.Contains("\\n") || v.Trim() == "" || Not.IsMatch(m.Groups[1].Value)) continue; put(m.Groups[1].Value, v); } }
+    // The first line of a tooltip of the empire timeline is the name of what happened
     // A name is short; anything longer is a description and stays out. A name that comes in several forms ("Mandat|||gen:Mandata|||dat:...", six cases in Russian, and more for an adjective) is measured form by form
     static readonly Regex Tags = new Regex(@"^[A-Za-z0-9_, ]{1,40}:", Opt);
     static bool Long(string v) { if (v.Length <= 72) return false; if (v.IndexOf("|||", StringComparison.Ordinal) < 0) return true; foreach (var f in v.Split(new[] { "|||" }, StringSplitOptions.None)) if (Tags.Replace(f, "").Length > 72) return true; return false; }

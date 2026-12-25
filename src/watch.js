@@ -2,6 +2,8 @@
 const Watch = (() => {
   // key: [event group, words before the number, words after it, first number, least, most, step, first level: 2 urgent | 1 worth a look]
   const RULES = {
+    peril: ['war', '위기 세력이 우리 영토에서 항로', '번 안에 있을 때', 8, 1, 60, 1, 2],
+    storm: ['land', '우주 폭풍이 우리 영토에 닿기까지', '개월 안일 때', 24, 1, 240, 1, 1],
     dry: ['eco', '적자인 자원이 앞으로', '개월 안에 바닥날 때', 24, 1, 240, 1, 2],
     tired: ['war', '우리 전쟁 피로도가', '% 이상일 때', 70, 5, 100, 5, 2],
     power: ['war', '사이가 나쁜 이웃의 함대가 우리의', '배 이상일 때', 1.5, .1, 50, .1, 1],
@@ -15,7 +17,7 @@ const Watch = (() => {
     stock: ['eco', '', '', 0, 0, 0, 0, 1], // its numbers are the player's own list of resources
   };
   // work left waiting: the kinds the board lists, each of which the player can switch off
-  const MISS = { an: '조사하지 않은 이상 현상', sp: '시작하지 않은 특수 과제', dig: '발굴을 기다리는 유적지', rift: '탐사를 기다리는 아스트랄 균열', fc: '담당자가 없는 첫 접촉', ship: '할 일이 없는 과학선과 건설선', ldr: '자리가 없는 지도자', un: '기지를 짓지 않은 자원 자리', perk: '고를 수 있는 승격 특전' };
+  const MISS = { an: '조사하지 않은 이상 현상', sp: '시작하지 않은 특수 과제', dig: '발굴을 기다리는 유적지', rift: '탐사를 기다리는 아스트랄 균열', relic: '쓸 수 있는데 쓰지 않은 유물', fc: '담당자가 없는 첫 접촉', ship: '할 일이 없는 과학선과 건설선', ldr: '자리가 없는 지도자', un: '기지를 짓지 않은 자원 자리', perk: '고를 수 있는 승격 특전' };
   const start = () => ({ r: Object.fromEntries(Object.entries(RULES).map(([k, q]) => [k, { on: true, n: q[3], lv: q[7] }])), stock: [], g: {}, miss: {} });
   const clamp = (k, v) => { const q = RULES[k]; return Number.isFinite(v) ? Math.max(q[4], Math.min(q[5], v)) : q[3]; };
   function fill(x) { // stored choices over the first ones, whatever version wrote them
@@ -48,6 +50,12 @@ const Watch = (() => {
   const say = t => (t >= 99 ? '99배 이상' : t < .1 ? `${Math.round(t * 100) / 100}배` : t >= 10 ? `${Math.round(t)}배` : `${Math.round(t * 10) / 10}배`);
   const wars = (s, id) => s.wars.filter(q => q.att.includes(id) || q.def.includes(id)).map(q => ({ q, us: q.att.includes(id) ? q.aEx : q.dEx, them: q.att.includes(id) ? q.dEx : q.aEx }));
 
+  // storms over our space, or on their way to it within the line: [{ q, now: [[system, days to leave]], next: [[system, days to reach]] }]
+  function gales(s, id, ok, w) { return !w.r.storm.on ? [] : Storm.list(s).filter(q => !q.fade && (q.hit.includes(id) || (q.see || []).includes(id) || q.hit.some(ok))).map(q => ({ q, ...Storm.ahead(s, q, id) })).filter(x => x.now.length || x.next.length && x.next[0][1] <= w.r.storm.n * 30); }
+  // the powers that threaten the galaxy, as far as they are near us: [{ t, r, lv }]
+  function perils(s, id, ok, w) { if (!w.r.peril.on) return []; const pals = Route.friends(s, id); return Threat.list(s).filter(t => t.id !== id && ok(t.id) && !pals.has(t.id)).map(t => ({ t, r: Threat.reach(s, t, id), lv: t.k === 'awake' && !cold(Prompt.relOf(s, id, t.id)) ? 1 : w.r.peril.lv })).filter(x => x.r && (x.r.in > 0 || t1(x.t) && x.r.d <= w.r.peril.n)); }
+  const t1 = t => t.mp >= 1; // bases alone do not come nearer
+
   // Everything that asks for the player's attention at one date: {lv: 2 | 1 | 0 room to use, to: tab, t: text}. Names are written as in Diff: {c12}, {s34}, {p56}.
   function now(s, id, ok = () => true, w = FIRST) {
     const E = [], me = s.countries[id]; if (!me) return E; const v = s.v || 1, add = (lv, to, t) => E.push({ lv, to, t }); const C = x => Render.compact(x), rn = k => Budget.resName(s, k), list = Diff.list, cc = i => `{c${i}}`, ss = i => `{s${i}}`, name = i => `{p${i}}`, pp = c => `${name(c.id)}(${Budget.sector(s, c)})`, by = i => (ok(i) && s.countries[i] ? cc(i) : '만나지 못한 나라'); const group = (l, f) => { const m = new Map(); l.forEach(x => { const k = f(x); (m.get(k) || m.set(k, []).get(k)).push(x); }); return m; };
@@ -58,6 +66,8 @@ const Watch = (() => {
     const lost = own.filter(c => c.ctl !== undefined); if (lost.length) add(2, 'col', `점령당한 행성: ${list(lost.map(c => `${pp(c)} 점령국 ${by(c.ctl)}`))}`);
     if (v >= 2) { const at = new Map(own.map(c => [c.id, c])), b = s.battles.filter(q => at.has(q.at)); if (b.length) add(2, 'mil', `지상전이 벌어지고 있는 행성: ${list(b.map(q => pp(at.get(q.at))))}`); }
 
+    for (const { t, r, lv } of perils(s, id, ok, w)) add(r.in > 0 && t.k === 'crisis' ? 2 : lv, 'peril', r.in > 0 ? `${cc(t.id)}이(가) 우리 영토 안에 있습니다(전투력 ${C(r.in)}): ${list(r.l.filter(q => !q.d).map(q => ss(q.y)), 4)}` : r.d <= 1 ? `${cc(t.id)}이(가) 우리 영토와 맞닿아 있습니다(함대 전투력 ${C(t.mp)}). 먼저 닿는 성계: ${list(r.l.map(q => ss(q.y)), 3)}` : `${cc(t.id)}이(가) 우리 영토에서 항로 ${r.d}번 거리에 있습니다(함대 전투력 ${C(t.mp)}). 먼저 닿는 성계: ${list(r.l.map(q => ss(q.y)), 3)}`);
+    for (const { q, now, next } of gales(s, id, ok, w)) add(w.r.storm.lv, 'storm', now.length ? `${q.n} "${Storm.full(q)}"이(가) 우리 성계 ${now.length}곳을 덮고 있습니다: ${list(now.map(x => ss(x[0])), 4)}` : `${q.n} "${Storm.full(q)}"이(가) 약 ${Stage.span(Math.max(1, Math.round(next[0][1] / 30)))} 뒤 우리 영토에 닿습니다: ${list(next.map(x => ss(x[0])), 4)}`);
     const m = money(s, id, w), net = k => { const x = me.econ.net[k]; return `월 ${few(x)}`; }; if (m.out.size) add(w.r.dry.lv, 'eco', `바닥났는데 아직 적자인 자원: ${[...m.out].map(([k]) => `${rn(k)}(${net(k)})`).join(', ')}`); if (m.dry.size) add(w.r.dry.lv, 'eco', `곧 바닥날 자원: ${[...m.dry].sort((a, b) => a[1] - b[1]).map(([k, t]) => `${rn(k)}(${net(k)}, ${Budget.lasts(t)} 남음)`).join(', ')}`);
     if (m.low.size) add(w.r.stock.lv, 'eco', `정해 둔 양보다 적은 자원: ${[...m.low].map(([k, n]) => `${rn(k)} ${C(me.econ.stock[k])}(기준 ${C(n)})`).join(', ')}`);
     for (const { q, us, them } of wars(s, id)) if (w.r.tired.on && us * 100 >= w.r.tired.n) add(w.r.tired.lv, 'world', `전쟁 피로도가 ${Math.round(us * 100)}%입니다(상대 ${Math.round(them * 100)}%): ${q.name}`);
@@ -81,8 +91,9 @@ const Watch = (() => {
     const td = me.td || {}, miss = (k, to, t) => { if (!(w.miss && w.miss[k] === false)) E.push({ lv: 0, to, t, miss: k }); }, at = i => (i === null || i === undefined ? '' : ` ${ss(i)}`);
     if (td.an) miss('an', 'tech', `조사하지 않은 이상 현상 ${td.an.length}곳: ${list(td.an.map(([y, n, k]) => `${n}${k ? Lang.aside(k) : ''}${at(y)}`), 5)}`);
     if (td.sp) miss('sp', 'tech', `시작하지 않은 특수 과제 ${td.sp.length}건: ${list(td.sp.map(([y, n, d]) => `${n || '이름 없는 과제'}${at(y)}${d ? `(기한 ${d}일)` : ''}`), 5, '건')}`);
-    if (td.dig) miss('dig', 'tech', `발굴을 기다리는 유적지 ${td.dig.length}곳: ${list(td.dig.map(([y, n, ch, far]) => { const note = [ch ? `${ch}장까지 마침` : '', far ? '주인 없는 성계' : ''].filter(Boolean).join(', '); return `${n}${at(y)}${note ? Lang.aside(note) : ''}`; }), 5)}`);
-    if (td.rift) miss('rift', 'tech', `탐사를 기다리는 아스트랄 균열 ${td.rift.length}곳:${list(td.rift.map(([y]) => at(y)), 5)}`);
+    if (td.dig) miss('dig', 'quest', `발굴을 기다리는 유적지 ${td.dig.length}곳: ${list(td.dig.map(([y, n, ch, far]) => { const note = [ch ? `${ch}장까지 마침` : '', far ? '주인 없는 성계' : ''].filter(Boolean).join(', '); return `${n}${at(y)}${note ? Lang.aside(note) : ''}`; }), 5)}`);
+    if (td.rift) miss('rift', 'quest', `탐사를 기다리는 아스트랄 균열 ${td.rift.length}곳:${list(td.rift.map(([y]) => at(y)), 5)}`);
+    { const r = me.rl || {}, l = r.cd > 0 || typeof Fx === 'undefined' ? [] : (r.l || []).filter(([k]) => (Fx.of('relic', k) || {}).d); if (l.length) miss('relic', 'vault', `지금 쓸 수 있는 유물: ${list(l.map(q => q[1]), 5, '개')}`); }
     if (td.fc) miss('fc', 'dip', `담당자가 없는 첫 접촉 ${td.fc.length}건: ${list(td.fc.map(([y, n]) => `${n}${at(y)}`), 5, '건')}`);
     if (td.sci) miss('ship', 'tech', `할 일이 없는 과학선 ${td.sci.length}척: ${list(td.sci.map(([n, y, bare]) => `${n}${at(y)}${bare ? '(과학자 없음)' : ''}`), 5, '척')}`);
     if (td.con) miss('ship', 'build', `할 일이 없는 건설선 ${td.con.length}척: ${list(td.con.map(([n, y]) => `${n}${at(y)}`), 5, '척')}`);
@@ -96,6 +107,6 @@ const Watch = (() => {
     return E.map((e, i) => ({ ...e, i })).sort((a, b) => b.lv - a.lv || a.i - b.i);
   }
   const few = x => (Math.abs(x) < 100 ? String(Math.round(x * 10) / 10) : Render.compact(x));
-  return { RULES, MISS, FIRST, start, fill, clamp, is, left, cold, guests, least, money, stronger, times, say, wars, now };
+  return { RULES, MISS, FIRST, start, fill, clamp, is, left, cold, guests, least, money, stronger, times, say, wars, gales, perils, now };
 })();
 if (typeof module !== 'undefined') module.exports = Watch;

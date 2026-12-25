@@ -1,7 +1,7 @@
 // The "상황판" tab: what needs doing at the date on show, on one screen. The lines it goes by are the player's own (watch.js).
 const Board = H => {
   const { S, cur, emp, esc, C, N, C1, signed1, link, dot, place, visible, V } = H; const pct = v => Math.round(v * 100) + '%';
-  S.bd = { map: false }; const LV = { 2: '<span class="lv neg">급함</span>', 1: '<span class="lv brass">주의</span>', 0: '<span class="lv mut">여유</span>' }, LOST = '<span class="lv lost">놓침</span>'; const NAME = { mil: '군사', world: '정세', col: '행성', eco: '경제', dip: '외교', gal: '공동체', emp: '제국', tech: '연구', build: '건설', lead: '지도자', grow: '확장' };
+  S.bd = { map: false }; const LV = { 2: '<span class="lv neg">급함</span>', 1: '<span class="lv brass">주의</span>', 0: '<span class="lv mut">여유</span>' }, LOST = '<span class="lv lost">놓침</span>'; const NAME = { mil: '군사', world: '정세', col: '행성', eco: '경제', dip: '외교', gal: '공동체', emp: '제국', tech: '연구', build: '건설', lead: '지도자', grow: '확장', peril: '위협', storm: '폭풍', quest: '탐사', vault: '유물' };
   const met = s => { const seen = Prompt.known(s, S.focus); return x => seen.has(x) && visible(x); };
   const count = (s, id) => { const seen = Prompt.known(s, id), n = [0, 0, 0]; Watch.now(s, id, x => seen.has(x), S.alert).forEach(e => { n[e.lv]++; }); return { urgent: n[2], look: n[1], spare: n[0] }; };
   const prev = () => (S.i > 0 ? S.snaps[S.i - 1] : null);

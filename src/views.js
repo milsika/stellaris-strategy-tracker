@@ -17,7 +17,7 @@ const Views = H => {
     const sec = (s.sectors || []).find(q => q.sys.includes(id)); const cap = own && own.cap === id;
     h.push(`<header><h2>${esc(y.n)}</h2><button class="bare" data-close aria-label="성계 정보 닫기">닫기</button></header><p>${own ? `${dot(own.id)} ${link(own.id)}${cap && seen ? ', 수도 성계' : ''}${sec && seen ? `, ${esc(zone(sec.n))}` : ''}` : '<span class="mut">주인 없는 성계</span>'}</p>`);
     h.push(H.own().card(y)); if (y.occ !== undefined && seen) h.push(`<p class="neg">전쟁 중 점령됨: ${link(y.occ)}${tag(side(s, y.occ))}이 항성 기지를 쥐고 있습니다. 소유권은 전쟁이 끝날 때 정해집니다.</p>`);
-    const env = [s.meta.stars && s.meta.stars[y.st], y.neb ? `${y.neb} 성운` : ''].filter(Boolean); if (env.length) h.push(`<p class="sm mut">${esc(env.join(', '))}</p>`);
+    const env = [s.meta.stars && s.meta.stars[y.st], y.neb ? `${y.neb} 성운` : ''].filter(Boolean); if (env.length) h.push(`<p class="sm mut">${esc(env.join(', '))}</p>`); h.push(H.far().map(q => q.card(id)).join(''));
     if (!has3(s)) { h.push(OLD3); return h.join(''); } h.push(H.tools().cardButton(y));
     if (y.inh && y.inh.some(visible)) h.push(`<div class="stop"><b>초광속 억제기 작동</b><div class="sm">${y.inh.filter(visible).map(q => link(q) + tag(side(s, q))).join(', ')}. 이 나라의 적 함대는 억제기를 무력화하기 전까지 들어온 길로만 나갈 수 있습니다.</div></div>`); else if (y.o !== null && seen) h.push('<p class="sm mut">초광속 억제기가 없는 성계입니다.</p>');
     // fleets, by owner

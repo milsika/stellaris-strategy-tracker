@@ -30,6 +30,11 @@ const Arms = (() => {
     const more = [0, 1, 2].map(i => { const q = m.slice(); q[i] += .1; return days(w, q); }); // what an extra tenth of shields, armor or hull would buy the other side
     return { mix: m, abs: effect(w, m), rel: base ? effect(w, m) / base : 1, part: 1 - miss / n, l: [...l.values()].map(q => ({ ...q, d: q.d / w[0] })).sort((a, b) => b.d - a.d), pass: (w[2] + w[3]) / w[0], more: days(w, m) ? more.map(v => v / days(w, m) - 1) : more };
   }
-  return { setRules, count, list, versus, pool, mix, days, effect, split };
+  // the weapons in use, put together by what they are strong and weak against, and how each kind does against one mix of protection: 1 is a plain weapon of the same damage
+  function kinds(s, ids, me, m) {
+    const g = new Map(); let all = 0, own = 0; for (const c of ids) { const a = s.countries[c] && s.countries[c].arms; if (!a) continue; for (const e of a.l) { const k = e.slice(3).join('|'), q = g.get(k) || g.set(k, { n: new Map(), d: 0, us: 0, e: effect(split(1, e[3], e[4], e[5], e[6], e[7]), m) }).get(k); q.n.set(e[0], (q.n.get(e[0]) || 0) + e[2]); q.d += e[2]; all += e[2]; if (c === me) { q.us += e[2]; own += e[2]; } } }
+    return { own: own > 0, l: [...g.values()].map(q => ({ n: [...q.n].sort((x, y) => y[1] - x[1]).map(x => x[0]), d: q.d / (all || 1), us: q.us / (own || 1), e: q.e })).sort((x, y) => y.e - x.e || y.d - x.d) };
+  }
+  return { setRules, count, list, versus, pool, mix, days, effect, split, kinds };
 })();
 if (typeof module !== 'undefined') module.exports = Arms;

@@ -5,7 +5,7 @@ using System; using System.Collections.Generic; using System.Globalization; usin
 static class Rules {
     const RegexOptions Opt = RegexOptions.CultureInvariant | RegexOptions.Compiled; const long Big = 8 << 20;
     // folder below common, the name the page knows it by
-    static readonly string[][] Kinds = { new[] { "resolutions", "res" }, new[] { "edicts", "edict" }, new[] { "policies", "policy" }, new[] { "ascension_perks", "perk" }, new[] { "federation_perks", "fperk" }, new[] { "federation_laws", "flaw" }, new[] { "traditions", "trad" }, new[] { "governments/civics", "civic" } };
+    static readonly string[][] Kinds = { new[] { "resolutions", "res" }, new[] { "edicts", "edict" }, new[] { "policies", "policy" }, new[] { "ascension_perks", "perk" }, new[] { "federation_perks", "fperk" }, new[] { "federation_laws", "flaw" }, new[] { "traditions", "trad" }, new[] { "governments/civics", "civic" }, new[] { "relics", "relic" }, new[] { "storm_types", "storm" }, new[] { "archaeological_site_types", "site" } };
     static readonly string[] Helpers = { "static_modifiers", "scripted_variables", "scripted_loc" };
     public sealed class Part { public string P, Rel, Dir, S; }
     sealed class Node { public string K, V; public List<Node> L; public Node this[string k] { get { return L == null ? null : L.FirstOrDefault(n => n.K == k); } } public string Str(string k) { var n = this[k]; return n == null ? null : n.V; } }
@@ -72,26 +72,37 @@ static class Rules {
             }
         }
         static void Conditions(List<Node> b, List<object> into, int depth) { // short conditions the page has words for; a longer one only says that there is one
-            if (b == null || depth > 2) return; foreach (var n in b) { if (n.K == null) continue; if (n.L == null) into.Add(new object[] { n.K, n.V }); else if (n.K == "OR" || n.K == "AND") Conditions(n.L, into, depth + 1); else into.Add(new object[] { n.K, null }); }
+            if (b == null || depth > 2) return; foreach (var n in b) { if (n.K == null || n.K == "always") continue; if (n.L == null) into.Add(new object[] { n.K, n.V }); else if (n.K == "OR" || n.K == "AND") Conditions(n.L, into, depth + 1); else into.Add(new object[] { n.K, null }); }
         }
         void Tips(List<Node> b, List<object> into, int depth) { // what the game says a passed resolution or a chosen policy does
             if (b == null || depth > 3) return; foreach (var n in b) { if (n.K == "custom_tooltip" || n.K == "custom_tooltip_with_params") { var k = n.V ?? n.Str("text") ?? n.Str("description") ?? n.Str("localization_key"); if (k != null && Key.IsMatch(k) && !into.Contains(k)) into.Add(Text(k)); } else if (n.L != null && n.K != "hidden_effect" && n.K != "limit") Tips(n.L, into, depth + 1); }
         }
         public Dictionary<string, object> Make(Item it, string kind) {
             var e = new List<object>(); var o = new Dictionary<string, object>(); var key = it.K;
+            if (kind == "site") { var steps = Num(it.N.Str("stages"), it.Vars, Vars); if (steps != null) o["n"] = steps.Value; return o; } // how many chapters an excavation has
             if (kind == "res") { var ef = it.N["effect"]; if (ef != null) Tips(ef.L, e, 0); foreach (var t in new[] { "_tooltip", "_tt" }) if (!e.Contains(key + t)) e.Add(Text(key + t)); }
             foreach (var n in it.N.L) {
-                if (n.K == "description" || n.K == "negative_description" || n.K == "custom_tooltip" || n.K == "custom_tooltip_with_modifiers") { if (n.V != null && Key.IsMatch(n.V)) { if (!e.Contains(n.V)) e.Add(Text(n.V)); } continue; }
+                if (kind == "storm" && n.K == "description") continue; if (n.K == "description" || n.K == "negative_description" || n.K == "custom_tooltip" || n.K == "custom_tooltip_with_modifiers") { if (n.V != null && Key.IsMatch(n.V)) { if (!e.Contains(n.V)) e.Add(Text(n.V)); } continue; }
                 if (n.L == null || n.K == null || !n.K.EndsWith("modifier", StringComparison.Ordinal) || n.K == "ai_weight_modifier" || n.K == "weight_modifier" || it.N.Str("hide_modifiers") == "yes") continue;
                 var who = n.K.Replace("triggered_", "").Replace("_triggered", "").Replace("_modifier", "").Replace("modifier", ""); if (who == "members") who = "member"; if (who == "country" || who == "") who = null;
                 var l = new List<object>(); Mods(n.L, it.Vars, l, 1, 0); if (l.Count == 0) continue; var c = new List<object>(); var p = n["potential"]; if (p != null) Conditions(p.L, c, 0); var by = n.Str("mult"); if (by != null && Num(by, it.Vars, Vars) == null) c.Add(new object[] { "mult", null }); // worked out by the game as it goes
                 if (who == null && c.Count == 0) e.AddRange(l); else { var g = new Dictionary<string, object>(); if (who != null) g["who"] = who; if (c.Count > 0) g["if"] = c; g["e"] = l; e.Add(g); }
             }
             if (kind != "res") foreach (var n in it.N.L) if ((n.K == "on_enabled" || n.K == "on_activate" || n.K == "on_enact") && n.L != null) Tips(n.L, e, 0);
+            if (kind == "relic") { var u = new List<object>(); double wait = 0; Use(it.N["active_effect"], it, u, ref wait, false, 0); if (u.Count > 0) e.Add(new Dictionary<string, object> { { "who", "use" }, { "e", u } }); if (wait > 0) o["d"] = wait; Cost(it, o); }
+            if (kind == "storm") { Need.Add(key + "_desc"); var a = new List<object>(); for (int i = 1; i <= 3; i++) { Item s; var l = new List<object>(); if (Static.TryGetValue(key + "_aftermath_modifier_severity_" + i, out s)) Mods(s.N.L, s.Vars, l, 1, 0); a.Add(l); } o["a"] = a; } // what it leaves behind, in three degrees
             Need.Add(kind == "edict" ? "edict_" + key : key); if (kind == "res" || kind == "flaw" || kind == "policy") Need.Add(key + "_desc");
             // b: breaking it is against the law, s: a sanction, h: aimed at someone, o: done once, t: has a target, x: the resolutions it ends, a: those it builds on, l: its step, c: what proposing it costs
             o["e"] = e; if (kind == "res") { if (it.N["breach"] != null) o["b"] = 1; var x = new List<object>(); var a = new List<object>(); Find(it.N["effect"], "cancel_resolution", x, 0); Find(it.N["allow"], "is_active_resolution", a, 0); if (x.Count > 0) o["x"] = x; if (a.Count > 0) o["a"] = a; if (it.N.Str("sanction") == "yes") o["s"] = 1; if (it.N.Str("harmful") == "yes") o["h"] = 1; if (it.N.Str("fire_and_forget") == "yes") o["o"] = 1; if (it.N.Str("target") == "yes") o["t"] = 1; var v = Num(it.N.Str("level"), it.Vars, Vars); if (v != null) o["l"] = v.Value; Cost(it, o); }
             return o;
+        }
+        // what using a relic does: the bonus it gives for a while, and the texts for the rest. The rest between two uses is a bonus too, one that does nothing; its length comes back in wait
+        void Use(Node b, Item it, List<object> into, ref double wait, bool quiet, int depth) {
+            if (b == null || b.L == null || depth > 4) return; foreach (var n in b.L) {
+                if (n.K == "add_modifier" && n.L != null) { var name = n.Str("modifier"); if (name == null) continue; if (name == "relic_activation_cooldown") { wait = Num(n.Str("days"), it.Vars, Vars) ?? wait; continue; } Item s; if (!quiet && Static.TryGetValue(name, out s)) Mods(s.N.L, s.Vars, into, 1, 0); continue; }
+                if (n.K == "custom_tooltip" || n.K == "custom_tooltip_with_params") { var k = n.V ?? n.Str("text") ?? n.Str("description") ?? n.Str("localization_key"); if (!quiet && k != null && Key.IsMatch(k) && !k.StartsWith("relic_triumph_cooldown", StringComparison.Ordinal) && !into.Contains(k)) into.Add(Text(k)); continue; }
+                var when = n["limit"]; if (n.K != "limit") Use(n, it, into, ref wait, quiet || n.K == "hidden_effect" || when != null && when.Str("is_nomadic") == "yes", depth + 1);
+            }
         }
         static void Find(Node n, string k, List<object> into, int depth) { if (n == null || n.L == null || depth > 5) return; foreach (var m in n.L) { if (m.K == k && m.V != null) into.Add(m.V); else if (m.K != "NOT" && m.K != "NOR" && m.K != "limit") Find(m, k, into, depth + 1); } }
         void Cost(Item it, Dictionary<string, object> o) { var r = it.N["resources"]; var c = r == null ? null : r["cost"]; if (c == null || c.L == null || c["trigger"] != null || c["multiplier"] != null) return; var l = new List<object>(); foreach (var n in c.L) { var v = n.K == null || n.L != null ? null : Num(n.V, it.Vars, Vars); if (v == null) continue; Need.Add(n.K); l.Add(new object[] { n.K, v.Value }); } if (l.Count > 0) o["c"] = l; }

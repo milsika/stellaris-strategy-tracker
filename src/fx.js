@@ -38,8 +38,10 @@ const Fx = (() => {
 
   // ---------- when an effect only counts for some
   const YES = { is_in_breach_of_any: '규탄받거나 은하법을 어긴 나라', has_modifier: '', is_galactic_emperor: '은하 황제', is_galactic_custodian: '은하 관리인', is_part_of_galactic_council: '평의회 회원국', is_gestalt: '군체 의식과 기계 지능', is_synthetic_empire: '합성 종족의 나라', is_machine_empire: '기계 지능', is_hive_empire: '군체 의식', is_megacorp: '거대 기업', is_nomadic: '유랑 제국', any_controlled_fleet: '용병 함대를 고용한 나라' }, NO = { is_part_of_galactic_council: '평의회 밖의 회원국', is_gestalt: '군체 의식과 기계 지능이 아닌 나라', is_machine_empire: '기계 지능이 아닌 나라', is_hive_empire: '군체 의식이 아닌 나라', is_megacorp: '거대 기업이 아닌 나라', is_nomadic: '성계를 가진 나라' };
-  const WHO = { member: '연방 회원국마다', leader: '연방 의장국', federation: '연방 전체', envoy: '연방 사절', relay_network: '중계망으로 이어진 곳', planet: '행성마다' };
-  function when(g) { const l = []; if (g.who && WHO[g.who]) l.push(WHO[g.who]); const c = g.if || []; if (c.length) { const y = c.filter(q => q[1] !== 'no' && YES[q[0]]).map(q => YES[q[0]]), no = c.filter(q => q[1] === 'no' && NO[q[0]]).map(q => NO[q[0]]), pick = y.length ? y.slice(0, 1) : no.slice(0, 1); l.push(pick[0] || (c.some(q => q[0] === 'mult') ? '나라 사정에 따라 커지는 효과(기본값)' : '조건이 맞을 때')); } return l.join(', '); }
+  const WHO = { member: '연방 회원국마다', leader: '연방 의장국', federation: '연방 전체', envoy: '연방 사절', relay_network: '중계망으로 이어진 곳', planet: '행성마다', use: '사용하면' };
+  // a storm acts on what lies inside it, whoever owns it; its conditions are the same for every storm, so they stay out but for the one that a shelter softens
+  const INSIDE = { planet: '행성', fleet: '함대', ship: '군함', system: '성계' }; let storm = false;
+  function when(g) { if (storm) return (INSIDE[g.who] || '나라') + ((g.if || []).some(q => q[0] === 'mult') && g.who === 'planet' ? '(폭풍 대비 시설이 있으면 줄어듦)' : ''); const l = []; if (g.who && WHO[g.who]) l.push(WHO[g.who]); const c = g.if || []; if (c.length) { const y = c.filter(q => q[1] !== 'no' && YES[q[0]]).map(q => YES[q[0]]), no = c.filter(q => q[1] === 'no' && NO[q[0]]).map(q => NO[q[0]]), pick = y.length ? y.slice(0, 1) : no.slice(0, 1); l.push(pick[0] || (c.some(q => q[0] === 'mult') ? '나라 사정에 따라 커지는 효과(기본값)' : '조건이 맞을 때')); } return l.join(', '); }
 
   function put(e, into, seen) { // one list of entries as lines; the same modifier from several steps of a resolution adds up
     const sum = new Map(); for (const x of e) {
@@ -56,9 +58,11 @@ const Fx = (() => {
   // { l: lines, c: cost, b: breaking it is against the law, s: a sanction, o: done once } or null
   function of(kind, key, name) {
     if (!all || !all[kind]) return null; const k = key && all[kind][key] ? key : keyOf(kind, name); if (!k) return null; const id = kind + ':' + k; if (made.has(id)) return made.get(id);
-    const r = all[kind][k], l = []; put(r.e || [], l, new Set([title(kind, k)])); if (!l.length && w(k + '_desc') !== undefined) { let told = 1; l.push(...said(k + '_desc', kind === 'policy' ? t => { if (!/\n\s*\n/.test(t.trim())) return t; told = 0; return t.trim().replace(/^[^\n]*\n/, ''); } : null).map(q => ({ ...q, ...(told ? { about: 1 } : {}) }))); } // a policy's text opens with a sentence of colour; what it does comes after the empty line
-    const out = { k, l, b: r.b, s: r.s, h: r.h, o: r.o, t: r.t, lv: r.l, c: (r.c || []).map(([n, v]) => `${w(n) !== undefined ? bare(open(w(n), 0)) : n} ${v}`) }; made.set(id, out.l.length ? out : null); return made.get(id);
+    const r = all[kind][k], l = []; storm = kind === 'storm'; put(r.e || [], l, new Set([title(kind, k)])); storm = false; if (!l.length && kind !== 'storm' && w(k + '_desc') !== undefined) { let told = 1; l.push(...said(k + '_desc', kind === 'policy' ? t => { if (!/\n\s*\n/.test(t.trim())) return t; told = 0; return t.trim().replace(/^[^\n]*\n/, ''); } : null).map(q => ({ ...q, ...(told ? { about: 1 } : {}) }))); } // a policy's text opens with a sentence of colour; what it does comes after the empty line
+    const out = { k, l, ...(kind === 'storm' ? { say: w(k + '_desc') !== undefined ? bare(open(w(k + '_desc'), 0)) : '', after: (r.a || []).map(x => { const m = []; put(x, m, new Set()); return m; }) } : {}), d: r.d, b: r.b, s: r.s, h: r.h, o: r.o, t: r.t, lv: r.l, c: (r.c || []).map(([n, v]) => `${w(n) !== undefined ? bare(open(w(n), 0)) : n} ${v}`) }; made.set(id, out.l.length ? out : null); return made.get(id);
   }
+  // the chapters of an excavation, 0 when the game does not say
+  const steps = k => (all && all.site && all.site[k] && all.site[k].n) || 0;
   const li = q => (q.head !== undefined ? `<li class="fxg"><span>${esc(q.head)}</span><ul>${q.l.map(li).join('')}</ul></li>` : `<li${q.sub ? ' class="fxs"' : ''}>${q.h}</li>`);
   const html = (kind, key, name) => { const r = of(kind, key, name); return r ? `<ul class="fx${r.l.every(q => q.about) ? ' mut' : ''}">${r.l.map(li).join('')}</ul>` : ''; };
   const words = l => l.map(q => (q.head !== undefined ? `[${q.head}] ${words(q.l)}` : q.t)).join('; ').replace(/[:：];/g, ':').replace(/([.。]);/g, '$1');
@@ -81,6 +85,6 @@ const Fx = (() => {
   }
   // a name that shows its effects when it is pointed at
   const tag = (kind, name, key, look) => { const r = of(kind, key, look || name); return r ? `<span class="fxn" tabindex="0" data-fx="${kind}" data-fk="${esc(r.k)}">${esc(name)}</span>` : esc(name); };
-  return { set, of, inForce, total, html, plain, words, tag, title, keyOf, has: () => !!all };
+  return { set, of, inForce, total, html, plain, words, tag, title, steps, name: (kind, k) => title(kind, k), keyOf, has: () => !!all };
 })();
 if (typeof module !== 'undefined') module.exports = Fx;

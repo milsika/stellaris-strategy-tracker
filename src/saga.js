@@ -58,7 +58,7 @@ const Chron = (() => {
 })();
 
 const Saga = H => {
-  const { S, emp, esc, N, $, link, place, visible, V } = H; const at = Render.dateNum; S.sg = { who: 'all', lv: 0, off: [], fresh: true };
+  const { S, emp, esc, N, $, link, place, visible, V } = H; const at = Render.dateNum; S.sg = { v: 'log', who: 'all', lv: 0, off: [], fresh: true };
   const CAP = 700;
   function picked() { // the events that pass the filters, oldest first, and how many each kind has before the kind filter
     const all = Chron.build(S.snaps), me = S.snaps[S.snaps.length - 1].meta.player, n = {};
@@ -67,7 +67,20 @@ const Saga = H => {
   }
   const name = () => { const f = Chron.namer(S.snaps); return (k, i) => (k === 'c' && !visible(i) ? '미확인 제국' : f(k, i)); };
   const show = (e, nm) => Diff.render(e.t, nm, (k, i, w) => (k === 't' ? esc(w) : k === 'c' ? (emp(i) && emp(i).major && visible(i) ? link(i) : esc(w)) : place(i) || esc(w)));
-  function html() {
+  // the game's own timeline of one empire, and how early it was with each thing that others went through as well
+  function line() {
+    const s = H.cur(), c = emp(S.focus); if (!c) return ''; if (!s.dig || !s.dig.tn) return '<p>이 기록은 1.12 이전에 만든 요약이라 게임 연표가 들어 있지 않습니다.</p><p class="mut">세이브 파일이 아직 남아 있으면 프로그램을 다시 켤 때 자동으로 채워집니다. 같은 세이브를 다시 불러와도 됩니다.</p>';
+    if (c.id !== s.meta.player && S.set.intel && !Intel.sees(c, 'all')) return '<p class="mut">이 나라의 연표를 볼 만큼 첩보 정보가 없습니다.</p>'; const tn = s.dig.tn, l = c.tl || [], first = new Map();
+    const lands = V.majors(s).filter(x => x.id === c.id || !S.set.intel || Intel.sees(x, 'all')); for (const x of lands) { const seen = new Set(); for (const e of x.tl || []) { const k = tn[e[1]][0]; if (seen.has(k)) continue; seen.add(k); (first.get(k) || first.set(k, []).get(k)).push([at(e[0]), x.id]); } } for (const q of first.values()) q.sort((a, b) => a[0] - b[0]);
+    const what = t => (!t ? '' : t[0] === 'c' ? (visible(+t.slice(1)) ? link(+t.slice(1)) : '<span class="mut">미확인 제국</span>') : place(+t.slice(1))), run = S.sg.fresh ? [...l].reverse() : l, years = []; for (const e of run) { const y = +e[0].split('.')[0], p = years[years.length - 1]; if (p && p.y === y) p.l.push(e); else years.push({ y, l: [e] }); }
+    const once = new Set(), order = new Map(); for (const e of l) { const k = tn[e[1]][0]; if (once.has(k)) continue; once.add(k); const q = first.get(k); if (q.length > 1) order.set(e, [q.findIndex(z => z[1] === c.id) + 1, q.length]); }
+    const md = d => { const [, m, dd] = d.split('.').map(Number); return `${m}월 ${dd}일`; }, row = e => { const o = order.get(e); return `<li class="lv1"><span class="mut">${md(e[0])}</span><span class="evt"><b>${esc(tn[e[1]][1])}</b>${e[2] ? ` ${what(e[2])}` : ''}${e[3] ? ` <span class="mut">${esc(e[3])}</span>` : ''}${o ? ` <span class="sm ${o[0] === 1 ? 'brass' : 'mut'}">${o[1]}개국 가운데 ${o[0]}번째</span>` : ''}</span></li>`; };
+    const cmp = lands.map(x => { const t = x.tl || []; let a = 0; for (const q of first.values()) if (q.length > 1 && q[0][1] === x.id) a++; return { c: x, n: t.length, a, z: t[t.length - 1] }; }).filter(q => q.n).sort((a, b) => b.a - a.a || b.n - a.n);
+    return `<h3>${esc(c.name)} 연표 <span class="mut sm">${N(l.length)}건</span></h3><div class="row" style="margin:8px 0 2px">${V.seg('sgn', S.sg.fresh ? '1' : '0', [['1', '최근부터'], ['0', '처음부터']], '순서')}</div><p class="sm mut">게임이 나라마다 적어 두는 연표입니다. 다른 나라도 겪은 일에는 몇 번째로 겪었는지가 붙습니다.</p>${l.length ? years.map(q => `<h4 class="yr">${q.y}년 <span class="mut sm">${q.l.length}건</span></h4><ul class="evs tl">${q.l.map(row).join('')}</ul>`).join('') : '<p class="mut">연표에 적힌 일이 없습니다.</p>'}
+      ${cmp.length > 1 ? `<h3>나라별 비교</h3><table class="tight fk"><thead><tr><th>나라</th><th>연표에 적힌 일</th><th>가장 먼저 겪은 일</th><th class="t">마지막에 적힌 일</th></tr></thead><tbody>${cmp.map(q => `<tr class="${q.c.player ? 'me' : ''}"><td>${link(q.c.id)}</td><td>${N(q.n)}</td><td>${q.a || ''}</td><td class="t">${esc(tn[q.z[1]][1])}<div class="mut sm">${esc(Render.dateKo(q.z[0]))}</div></td></tr>`).join('')}</tbody></table>` : ''}`;
+  }
+  function html() { return `<div class="row" style="margin:0 0 4px">${V.seg('sgv', S.sg.v, [['log', '기록에서 뽑은 연대기'], ['tl', '게임의 나라별 연표']], '보기')}</div>${S.sg.v === 'tl' ? line() : log()}`; }
+  function log() {
     if (S.snaps.length < 2) return '<h3>연대기</h3><p>기록이 두 개 이상 있어야 연대기를 만들 수 있습니다.</p><p class="mut">같은 캠페인의 세이브를 더 넣으면 전쟁, 영토 변화, 통치자 교체 같은 일이 해마다 정리됩니다. 자동 저장 파일을 여러 개 넣어 두면 촘촘해집니다.</p>';
     const { l, n } = picked(), nm = name(), run = S.sg.fresh ? [...l].reverse() : l, part = run.slice(0, CAP), years = []; for (const e of part) { const y = +e.d.split('.')[0], p = years[years.length - 1]; if (p && p.y === y) p.l.push(e); else years.push({ y, l: [e] }); }
     const md = d => { const [, m, dd] = d.split('.').map(Number); return `${m}월 ${dd}일`; }, a = S.snaps[0].meta.date, z = S.snaps[S.snaps.length - 1].meta.date;
@@ -79,7 +92,7 @@ const Saga = H => {
       ${l.length ? '<p style="margin-top:16px"><button id="sgCopy">보이는 연대기를 글로 복사</button></p>' : ''}`;
   }
   function click(q) {
-    let t; if ((t = q('[data-sgo]'))) { H.go(+t.dataset.sgo); return true; } if ((t = q('[data-sgw]'))) { S.sg.who = t.dataset.sgw; H.pane(); return true; } if ((t = q('[data-sgl]'))) { S.sg.lv = +t.dataset.sgl; H.pane(); return true; } if ((t = q('[data-sgn]'))) { S.sg.fresh = t.dataset.sgn === '1'; H.pane(); $('pane').scrollTop = 0; return true; }
+    let t; if ((t = q('[data-sgv]'))) { S.sg.v = t.dataset.sgv; H.who(); H.pane(); $('pane').scrollTop = 0; return true; } if ((t = q('[data-sgo]'))) { H.go(+t.dataset.sgo); return true; } if ((t = q('[data-sgw]'))) { S.sg.who = t.dataset.sgw; H.pane(); return true; } if ((t = q('[data-sgl]'))) { S.sg.lv = +t.dataset.sgl; H.pane(); return true; } if ((t = q('[data-sgn]'))) { S.sg.fresh = t.dataset.sgn === '1'; H.pane(); $('pane').scrollTop = 0; return true; }
     if ((t = q('#sgCopy'))) { const { l } = picked(), text = Chron.lines(S.snaps, l, name()).join('\n'); (async () => { try { await navigator.clipboard.writeText(text); } catch (x) { const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } H.say(`사건 ${l.length}건을 복사했습니다.`); })(); return true; } return false;
   }
   function change(t) { const k = t.dataset && t.dataset.sgk; if (!k) return false; S.sg.off = t.checked ? S.sg.off.filter(x => x !== k) : [...S.sg.off, k]; H.pane(); return true; }

@@ -24,7 +24,7 @@ const Wars = H => {
   const { S, cur, emp, esc, N, $, link, place, visible, V } = H; const ko = Render.dateKo; S.wr = { id: null, f: 'all', me: false, map: true, all: false };
   const OLDT = '<h3>전쟁</h3><p>이 기록은 1.3 이전에 만든 요약이라 전투 기록이 들어 있지 않습니다.</p><p class="mut">세이브 파일이 아직 남아 있으면 프로그램을 다시 켤 때 자동으로 채워집니다. 같은 세이브를 다시 불러와도 됩니다.</p>';
   const CAP = 150, WARM = '#ff9d76', COOL = '#7cc4ff', GOOD = '#8fd694', BAD = '#ff8a7a', EVEN = '#e9e4d6';
-  const names = l => l.filter(x => emp(x)).map(link).join(', ') || '<span class="mut">알 수 없음</span>';
+  const names = l => l.filter(x => emp(x)).map(x => `<div>${link(x)}</div>`).join('') || '<span class="mut">알 수 없음</span>';
   const all = () => Fights.list(S.snaps, S.i), me = () => cur().meta.player;
   function pick() { const { now, old } = all(), l = [...now.map(w => ({ w })), ...old]; if (!l.length) return null; const p = me(); return l.find(q => q.w.id === S.wr.id) || l.find(q => Fights.mine(q.w, p)) || l[0]; }
   // colours of the two sides: ours and theirs when my empire fights in the war, attackers and defenders otherwise

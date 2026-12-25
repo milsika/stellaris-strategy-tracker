@@ -1,5 +1,17 @@
 # Changes
 
+## 1.12.0
+
+- A new page "Threats" for the crises of the mid and end game and for awakened empires. Before anything has turned up it shows the years from which a crisis can come and how ready you are, beside the average of the galaxy. Once one is there: its size and how it changed over your records, how many jumps it is away and which of your systems it reaches first, your strength and that of your friends, the community and everybody beside it, what each empire lost to it, which weapons work against its ships and what its own weapons are. The type of the end-game crisis stays hidden until you ask for it.
+- A new page "Storms" for the cosmic storms under way: the systems each one covers, its path, when it reaches and when it leaves each of your systems, what it does while it is there and what it leaves behind, and all empires beside each other. The map draws the area of every storm and the way it will take.
+- "NPC" has a second view, "Space fauna and drones": Tiyanki, amoebas, crystalline entities, voidworms, cutholoids, void clouds, ancient mining drones and the rest, counted by kind, with the strength and place of every herd, the herds inside each empire's borders and the animals an empire keeps itself.
+- A new page "Exploration" with archaeological sites, astral rifts, the event chains and special projects under way, and a new page "Relics" with every empire's relics, what they do, when the next one can be used, minor artifacts, astral threads and exhibits. The effects are read from the rule files of the installed game and mods.
+- The chronicle has a second view with the timeline the game keeps for every empire, with the place an empire took among all others for each entry.
+- The dashboard, the notifications and "Changes" tell you when a crisis comes near or a storm approaches; both lines have a limit of their own in the settings.
+- Four new prompt topics (crisis, storms, space fauna, exploration and relics), a new question "Prepare for a crisis", and six new sheets in the Excel workbook.
+- Fixed: some crisis factions were filed under space fauna or pirates and were left off the map.
+- Records use a new format (16). Records of earlier versions still open; while their save is still there, they are read again and filled in at the next start.
+
 ## 1.11.0
 
 - Support for the mods of the Lively series. A new page "Lively" appears when a mod of the series left something in the save, and shows it:

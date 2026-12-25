@@ -22,7 +22,7 @@ module.exports = async ({ p, open, wait, prog, start, calls, H, fs, path, fine }
   await p.shot('b1_start');
 
   // ---------- the desktop's helpers
-  must(await p.ev(`host.openFolder(${JSON.stringify(l.files[0].dir)})`) === true && await p.ev(`host.openFolder('/etc')`) === false, 'the wrong folders can be opened'); await p.ev(`host.openLink('https://github.com/')`); await p.ev(`host.openLink('https://example.com/')`).catch(() => {}); const told = await p.ev(`host.notify({ title: 'Test', body: 'A notice', test: true })`); await wait(600);
+  must(await p.ev(`host.openFolder(${JSON.stringify(l.files[0].dir)})`) === true && await p.ev(`host.openFolder('/etc')`) === false, 'the wrong folders can be opened'); await p.ev(`host.openLink('https://github.com/')`); await p.ev(`host.openLink('https://example.com/')`).catch(() => {}); const told = await p.ev(`host.notify({ title: 'Test', body: 'A notice', test: true })`); for (let i = 0; i < 50 && calls().length < 3; i++) await wait(100); await wait(600);
   const c = calls(); say('helpers called', c.map(x => home(x.join(' '))).join(' | ')); must(c.some(x => x[0] === 'xdg-open' && x[1] === l.files[0].dir), 'the folder was not opened'); must(!c.some(x => x[1] === '/etc'), 'a folder that holds no saves was opened'); must(c.some(x => x[0] === 'xdg-open' && x[1] === 'https://github.com/'), 'the link was not opened'); must(!c.some(x => /example\.com/.test(x.join(' '))), 'a link to somewhere else was opened'); must(told === true && c.some(x => x[0] === 'notify-send' && x.includes('Test') && x.includes('A notice')), 'no notice was shown');
 
   // ---------- a folder of saves the player adds: through the desktop's dialog, or typed into the page when there is none

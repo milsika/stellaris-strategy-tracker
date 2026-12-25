@@ -17,6 +17,8 @@ Environment variables of the harness: `UI` is the language of the stand-in Windo
 
 `names.js` needs nothing but Node: `node tests/names.js` checks how names are put together from the game's name files, with made-up words: grammar tags, forms by gender and case, a form a place asks for (`$2&gen$`), tags handed on from a part (`&!1`), the way each language joins an adjective to its noun (`adj_format`), numbered names and one-word names.
 
+`hulls.js` needs nothing but Node either: `node tests/hulls.js` reads a small made-up save with a colossus, a juggernaut, ion cannons, a deep space citadel, living ships and the hulls of mods, and checks the figures of military strength made from it.
+
 The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes the stand-in Windows speak that language.
 
 ## The Linux and macOS editions

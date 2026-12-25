@@ -34,7 +34,7 @@ const Intel = (() => {
     const dim = id => { const l = L.get(id); return l && l.v < 99 ? l : null; }, colSys = new Map((s.colonies || []).map(c => [c.id, c.sys])), fleetSys = new Map(s.fleets.map(f => [f.id, f.sys])), inSight = y => y !== null && y !== undefined && see.has(y);
     const out = { ...s, veil: 1, countries };
     out.leaders = s.leaders.filter(q => { const l = dim(q.c); return !l || (q.ruler ? l.gov >= 1 : q.cls === 'official' ? l.gov >= 2 : q.cls === 'commander' ? l.mil >= 2 : false); });
-    out.fleets = s.fleets.filter(f => { const l = dim(f.c); return !l || l.mil >= 3 || (f.station && l.mil >= 1) || inSight(f.sys); }).map(f => { const l = dim(f.c); return l && l.mil < 2 && !f.station ? { ...f, comp: [], wp: undefined, cmd: undefined } : f; });
+    out.fleets = s.fleets.filter(f => { const l = dim(f.c); return !l || l.mil >= 3 || (f.station && l.mil >= 1) || inSight(f.sys); }).map(f => { const l = dim(f.c); return l && l.mil < 2 && !f.station ? { ...f, comp: [], h: [], wp: undefined, cmd: undefined } : f; });
     if (s.armies) out.armies = s.armies.filter(a => { const l = dim(a.c); if (!l) return true; const t = String(a.at), i = +t.slice(1), y = t[0] === 'p' ? colSys.get(i) : fleetSys.get(i); return inSight(y) || (a.d ? l.eco >= 2 : l.mil >= 3); });
     if (s.colonies) out.colonies = s.colonies.map(x => { const l = dim(x.c); if (!l || l.eco >= 3) return x; const c = { ...x, up: {}, pr: {}, jobs: [] }; if (l.eco < 2) { Object.assign(c, { dist: [], zone: [], bld: [], str: [], sp: [], ext: [], stab: 0, crime: 0, am: 0, ho: 0, hap: null }); delete c.gov; } if (l.eco < 1) { c.pop = 0; c.des = ''; } return c; });
     if (Array.isArray(s.build)) out.build = s.build.filter(b => !dim(b.c));

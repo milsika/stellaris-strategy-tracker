@@ -2,7 +2,7 @@
   <!-- The Linux and macOS editions: dotnet publish -c Release -r linux-x64 (or osx-arm64, osx-x64). See docs/BUILDING.md. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>StellarisStrategyTracker</AssemblyName><RootNamespace>StellarisStrategyTracker</RootNamespace><LangVersion>latest</LangVersion><Optimize>true</Optimize><DebugType>none</DebugType>
-    <Version>1.9.0</Version><AssemblyTitle>Stellaris Strategy Tracker</AssemblyTitle><Product>Stellaris Strategy Tracker</Product><Description>Shows Stellaris saves as maps, tables and AI prompts</Description><Company>Milsika</Company><Copyright>© 2026 Milsika</Copyright><NeutralLanguage>en</NeutralLanguage>
+    <Version>1.10.0</Version><AssemblyTitle>Stellaris Strategy Tracker</AssemblyTitle><Product>Stellaris Strategy Tracker</Product><Description>Shows Stellaris saves as maps, tables and AI prompts</Description><Company>Milsika</Company><Copyright>© 2026 Milsika</Copyright><NeutralLanguage>en</NeutralLanguage>
     <EnableDefaultItems>false</EnableDefaultItems><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- no language data of the system is needed, so the program also starts where libicu is not installed -->
     <InvariantGlobalization>true</InvariantGlobalization><SelfContained>true</SelfContained>

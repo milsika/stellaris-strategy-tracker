@@ -1,5 +1,18 @@
 # Changes
 
+## 1.10.0
+
+- Military has a new first view, "Overview": the total military power of an empire, split into fleets, defenses, assault armies and defense armies, with the share, the place among all empires and the average of the galaxy for each. Below it are the numbers of fleets, warships, armies and stations, what the defenses are made of (starbases, outposts, deep space citadels, orbital rings, defense platforms, ion cannons) and the same figures from record to record. "All empires compared" puts them side by side.
+- Military has a new view "Ship classes": how many ships of each class an empire has, from corvettes to titans, colossi and juggernauts, beside the same count for every other empire in one table. Classes can be grouped by size. The groups follow the internal names of the classes, so the classes of mods such as Tactical Ship Classes and NSC3 find their place too.
+- Large and special ships (titans, dreadnoughts, supercarriers, colossi, juggernauts and the like) are listed with their owner, fleet and place, and Changes tells when an empire has got a new one.
+- Fixed: colossi were missing from the fleet lists and from the map, because the game gives them a power of 0 and fleets without power were left out.
+- Armies now have a power. For armies aboard transports it is the figure in the save. For armies on planets the save has none, so it is estimated with the game's own formula. Tried on the transports of real saves, half of the estimates were within 6% where an empire's own transports could serve as a yardstick, and within 13% without one.
+- The power of defense platforms and ion cannons at a starbase is part of the power of that starbase. The save does not tell them apart, so only their number is shown on its own.
+- Rankings, Compare, the military subject of the prompt and the Excel workbook carry the new figures.
+- The ten classes that Tactical Ship Classes adds are named in all ten languages even on a computer without the mod. Names from an installed mod still come first.
+- The words for armies follow the game: assault armies and defense armies.
+- Records use a new format (14). Records of earlier versions still open; while their save is still there, they are read again and filled in at the next start.
+
 ## 1.9.0
 
 - Eight more languages: German, French, Spanish, Brazilian Portuguese, Polish, Russian, Simplified Chinese and Japanese, beside Korean and English. The first start follows the language of your system (a system in Traditional Chinese starts in English), and you can switch under Settings. The Windows setup, the notices of the program and the prompt speak the ten languages too. **The eight new translations were written without review by native speakers.** Corrections are welcome as issues.

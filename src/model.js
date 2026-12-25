@@ -63,7 +63,7 @@ const Model = (() => {
       if (!s || typeof s !== 'object' || !s.coordinate) continue;
       let owner = null, sbLevel = null, main = null, occ; const more = [];
       const ws = []; // waystations stand next to whoever owns the system, or in a system nobody owns
-      for (const sb of asArr(s.starbases)) { const o = sbOwner.get(String(sb)); if (!o) continue; const w = /^starbase_level_waystation_(\d+)$/.exec(String(o.level)); if (w) { const t = sbs[String(sb)].type; ws.push([+(o.held !== undefined ? o.held : o.owner), t ? T(t) : '', +w[1]]); continue; } if (owner === null) { owner = o.owner; sbLevel = o.level; occ = o.held; main = sbs[String(sb)]; } else more.push([T(String(o.level || '').replace(/^starbase_level_(?=orbital_ring)/, '').replace('_level_', '_')), +o.owner, String(o.level || '').includes('citadel') ? 1 : 0]); }
+      for (const sb of asArr(s.starbases)) { const o = sbOwner.get(String(sb)); if (!o || Hulls.roams(String(o.level))) continue; const w = /^starbase_level_waystation_(\d+)$/.exec(String(o.level)); if (w) { const t = sbs[String(sb)].type; ws.push([+(o.held !== undefined ? o.held : o.owner), t ? T(t) : '', +w[1]]); continue; } if (owner === null) { owner = o.owner; sbLevel = o.level; occ = o.held; main = sbs[String(sb)]; } else more.push([T(String(o.level || '').replace(/^starbase_level_(?=orbital_ring)/, '').replace('_level_', '_')), +o.owner, String(o.level || '').includes('citadel') ? 1 : 0]); }
       const lanes = [];
       for (const h of asArr(s.hyperlane)) if (h && h.to !== undefined) lanes.push(h.to);
       const sys = { id: +id, x: num(s.coordinate.x), y: num(s.coordinate.y), n: R(s.name), o: owner === null ? null : +owner, l: lanes, st: s.star_class || '', sb: sbLevel ? String(sbLevel).replace('starbase_level_', '') : null };
@@ -141,7 +141,7 @@ const Model = (() => {
       const queue = major ? ['physics_queue', 'society_queue', 'engineering_queue'].flatMap(q => asArr(ts[q]).slice(0, 1)).filter(q => q && q.technology).map(q => T(q.technology)) : [];
       const spRef = c.founder_species_ref !== undefined && sec.species_db ? sec.species_db[String(c.founder_species_ref)] : null;
       countries[id] = {
-        id, name: R(c.name), adj: R(c.adjective), type: c.type || '', major: MAJOR.has(c.type),
+        id, name: R(c.name) || '이름 없는 나라', adj: R(c.adjective), type: c.type || '', major: MAJOR.has(c.type),
         color: col, color2: col2, cap: capSys === undefined ? null : +capSys,
         ruler: c.ruler !== undefined && c.ruler !== NONE ? +c.ruler : null,
         mil: num(c.military_power), eco: num(c.economy_power), tech: num(c.tech_power),
@@ -208,7 +208,7 @@ const Model = (() => {
     for (const l of leaders) { const q = L[String(l.id)].location; if (q && q.type === 'ship' && q.id !== undefined) shipLeader.set(String(q.id), l); }
     const armyLeader = new Map(); for (const l of leaders) { const q = L[String(l.id)].location; if (q && q.type === 'army' && q.id !== undefined) armyLeader.set(String(q.id), l); }
     const who = l => (l ? { id: l.id, n: l.name, l: l.lvl } : null);
-    const TPL = sec.fleet_template || {}, arms = {};
+    const size = k => (Loc.has(k) ? T(k) : Hulls.NAME[k] || T(k)), TPL = sec.fleet_template || {}, arms = {}, hulls = {}; // hulls: the plain name of a ship that is named anew as it grows
     const fleets = [];
     for (const [fid, f] of Object.entries(F)) {
       if (!f || typeof f !== 'object') continue;
@@ -219,18 +219,19 @@ const Model = (() => {
       const gather = f.ship_class === 'shipclass_mining_station' ? 'mi' : f.ship_class === 'shipclass_research_station' ? 're' : null;
       if (gather) { const y = sysById.get(sysId); if (y) y[gather] = (y[gather] || 0) + 1; continue; }
       const transport = f.ship_class === 'shipclass_transport';
-      const mp = num(f.military_power); if (mp <= 0 && !transport) continue;
-      const station = f.properties && yes(f.properties.station);
-      const ids = asArr(f.ships);
-      const comp = {}, wp = {}; const hp = [0, 0, 0, 0, 0, 0]; let cmd = null;
+      const mp = num(f.military_power), ids = asArr(f.ships), base = f.ship_class === 'shipclass_starbase', roams = base && Hulls.roams(String(shipSize(ids[0])));
+      if (mp <= 0 && !transport && !roams && f.ship_class !== 'shipclass_military_special') continue; // the game gives a colossus no military power at all
+      const station = !roams && f.properties && yes(f.properties.station);
+      const comp = new Map(), wp = {}; const hp = [0, 0, 0, 0, 0, 0]; let cmd = null;
       for (const sid of ids) {
         const sh = SHIPS[String(sid)]; if (!sh || typeof sh !== 'object') continue;
-        if (!station) { const z = shipSize(sid); if (z) comp[z] = (comp[z] || 0) + 1; }
+        const z = shipSize(sid); if (z) comp.set(z, (comp.get(z) || 0) + 1);
         ['hitpoints', 'max_hitpoints', 'armor_hitpoints', 'max_armor_hitpoints', 'shield_hitpoints', 'max_shield_hitpoints'].forEach((k, i) => { hp[i] += num(sh[k]); });
         if (!cmd) cmd = shipLeader.get(String(sid)) || null;
         if (!station) for (const x of asArr(sh.section)) for (const w of [...asArr(x && x.weapon), ...asArr(x && x.strike_craft)]) if (w && w.template) wp[w.template] = (wp[w.template] || 0) + 1;
       }
-      const o = { comp: Object.entries(comp).sort((a, b) => b[1] - a[1]).map(([k, v]) => [T(k), v]), id: +fid, c: +owner, name: R(f.name), mp, ships: ids.length, sys: sysId, station: !!station, cls: f.ship_class || '', hp: hp.map(Math.round) };
+      const made = [...comp].sort((a, b) => b[1] - a[1]); for (const [k] of made) { const g = Hulls.grown(k); if (g && !hulls[k]) hulls[k] = Loc.has(g + '_class_cap') ? T(g + '_class_cap') : T(g); }
+      const o = { comp: made.map(([k, v]) => [size(k), v]), h: made.map(q => q[0]), id: +fid, c: +owner, name: R(f.name), mp, ships: ids.length, sys: sysId, station: !!station, cls: f.ship_class || '', hp: hp.map(Math.round) };
       if (transport) o.tr = 1; else if (!station) Arms.count(arms, owner, wp);
       if (cmd) o.cmd = who(cmd);
       const wl = {}; for (const [k, v] of Object.entries(wp)) { const n = T(k); wl[n] = (wl[n] || 0) + v; }
@@ -261,7 +262,7 @@ const Model = (() => {
       m.c[g.key.category] = (m.c[g.key.category] || 0) + g.size; const h = isNum(g.happiness) ? g.happiness : gestalt(k) ? null : 1; if (h !== null) { m.h += h * g.size; m.n += g.size; } // left out by the game when it is exactly 100%
     }
     // ---- armies, grouped by place, owner and type
-    const spot = new Map(), armyAt = new Map(); let transportOf = new Map();
+    const spot = new Map(), armyAt = new Map(), each = []; let transportOf = new Map();
     for (const f of fleets) if (f.tr) for (const sid of asArr(F[String(f.id)].ships)) transportOf.set(String(sid), f.id);
     for (const [aid, a] of Object.entries(AR)) {
       if (!a || typeof a !== 'object' || !a.type || a.owner === undefined) continue;
@@ -269,10 +270,12 @@ const Model = (() => {
       if (a.colony !== undefined && a.colony !== NONE) at = 'p' + a.colony; else if (a.ship !== undefined && transportOf.has(String(a.ship))) at = 'f' + transportOf.get(String(a.ship));
       if (!at) continue;
       armyAt.set(aid, at); const k = at + '|' + a.owner + '|' + a.type;
-      const g = spot.get(k) || { at, c: +a.owner, t: T(a.type), k: a.type, d: HOME_ARMY.test(a.type) ? 1 : 0, n: 0, hp: 0, mx: 0, mo: 0 }; spot.set(k, g);
+      const g = spot.get(k) || { at, c: +a.owner, t: T(a.type), k: a.type, d: HOME_ARMY.test(a.type) ? 1 : 0, n: 0, hp: 0, mx: 0, mo: 0, pw: 0 }; spot.set(k, g);
+      each.push({ c: +a.owner, t: a.type, hp: num(a.health), mx: num(a.max_health), mo: num(a.morale), f: at[0] === 'f' ? +at.slice(1) : null, g });
       g.n++; g.hp += num(a.health); g.mx += num(a.max_health); g.mo += num(a.morale); const gen = armyLeader.get(aid); if (gen) g.gen = who(gen);
     }
-    const armies = [...spot.values()].map(({ k, ...g }) => ({ ...g, hp: Math.round(g.hp), mx: Math.round(g.mx), mo: Math.round(g.mo) }));
+    for (const a of Troops.rate(each, new Map(fleets.filter(f => f.tr).map(f => [f.id, f.mp])))) a.g.pw += a.pw;
+    const armies = [...spot.values()].map(({ k, ...g }) => ({ ...g, hp: Math.round(g.hp), mx: Math.round(g.mx), mo: Math.round(g.mo), pw: Math.round(g.pw) }));
     const flat = o => { const q = {}; if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (isNum(v) && Math.abs(v) >= .05) { q[k] = r1(v); resKeys.add(k); } return q; };
     const colonies = [];
     for (const [cid, k] of Object.entries(COL)) {
@@ -376,8 +379,8 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
       free.push({ id: +pid, n: R(p.name), ck: String(p.planet_class), cls: T(p.planet_class), size: num(p.planet_size), sys: +p.coordinate.origin, ...(p.moon_of !== undefined ? { moon: 1 } : {}), ...(md.length ? { md } : {}), ...(p.surveyed_by !== undefined && p.surveyed_by !== NONE ? {} : { dark: 1 }) }); }
     const pend = Pend.read(sec, { T, R, has: k => Loc.has(k), name, major: i => !!(countries[i] && countries[i].major), sysById, planetSys, colOf, shipFleet, fleetOwner, place: f => place(f) });
     for (const [k, v] of Object.entries(pend.td)) if (countries[k]) countries[k].td = v; for (const [k, v] of Object.entries(pend.intel)) if (countries[k]) countries[k].intel = v;
-    return { v: 13, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
-      systems, countries, leaders, fleets, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, ideo, market, slaves, folk, pool, gone, tech: LB.B };
+    return { v: 14, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
+      systems, countries, leaders, fleets, hulls, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, ideo, market, slaves, folk, pool, gone, tech: LB.B };
   }
 
   function parseColors(text) {

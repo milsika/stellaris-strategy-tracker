@@ -47,8 +47,8 @@ const Budget = (() => {
   const top = (o, n, sign) => Object.entries(o).filter(([, v]) => (sign > 0 ? v >= .5 : v <= -.5)).sort((a, b) => sign * (b[1] - a[1])).slice(0, n);
 
   function ground(snap, id) {
-    const l = (snap.armies || []).filter(a => a.c === id); const sum = f => l.filter(f).reduce((o, a) => ({ n: o.n + a.n, hp: o.hp + a.hp, mx: o.mx + a.mx, mo: o.mo + a.mo }), { n: 0, hp: 0, mx: 0, mo: 0 });
-    const types = new Map(); for (const a of l) { const e = types.get(a.t) || { t: a.t, d: a.d, n: 0, hp: 0, mx: 0, mo: 0 }; types.set(a.t, e); e.n += a.n; e.hp += a.hp; e.mx += a.mx; e.mo += a.mo; }
+    const l = (snap.armies || []).filter(a => a.c === id); const sum = f => l.filter(f).reduce((o, a) => ({ n: o.n + a.n, hp: o.hp + a.hp, mx: o.mx + a.mx, mo: o.mo + a.mo, pw: o.pw + (a.pw || 0) }), { n: 0, hp: 0, mx: 0, mo: 0, pw: 0 });
+    const types = new Map(); for (const a of l) { const e = types.get(a.t) || { t: a.t, d: a.d, n: 0, hp: 0, mx: 0, mo: 0, pw: 0 }; types.set(a.t, e); e.n += a.n; e.hp += a.hp; e.mx += a.mx; e.mo += a.mo; e.pw += a.pw || 0; }
     return { all: l, home: sum(a => a.d), strike: sum(a => !a.d), afloat: sum(a => a.at[0] === 'f'), types: [...types.values()].sort((a, b) => a.d - b.d || b.n - a.n) };
   }
   const garrison = (snap, col) => (snap.armies || []).filter(a => a.at === 'p' + col.id); // every army standing on the planet, whoever owns it

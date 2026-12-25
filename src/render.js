@@ -174,7 +174,7 @@ const Render = (() => {
 
   // what stands on the map with the whole galaxy in view: a box in galaxy units, how much it hurts to write over it, and whose land is near
   const LEAD = 26; // fleets shown while the whole galaxy is in view
-  const camped = snap => { const m = new Map(); for (const f of snap.fleets) { if (f.station || f.tr || f.st === 'mia' || f.sys === null || !snap.countries[f.c] || !snap.countries[f.c].major) continue; const k = f.sys + '/' + f.c, e = m.get(k) || m.set(k, { sys: f.sys, c: f.c, mp: 0 }).get(k); e.mp += f.mp; } return [...m.values()].sort((a, b) => b.mp - a.mp); };
+  const camped = snap => { const m = new Map(); for (const f of snap.fleets) { if (f.station || f.tr || !(f.mp > 0) || f.st === 'mia' || f.sys === null || !snap.countries[f.c] || !snap.countries[f.c].major) continue; const k = f.sys + '/' + f.c, e = m.get(k) || m.set(k, { sys: f.sys, c: f.c, mp: 0 }).get(k); e.mp += f.mp; } return [...m.values()].sort((a, b) => b.mp - a.mp); };
   function marksOf(snap, byId, gap, k) {
     const out = [], pg = gap * k, sys = new Map(snap.systems.map(s => [s.id, s])), near = id => { const s = sys.get(id), o = new Set([s.o]); s.l.forEach(t => { if (sys.has(t)) o.add(sys.get(t).o); }); return o; };
     const put = (id, x0, y0, x1, y1, w) => { const p = byId.get(id); if (p) out.push({ x0: p.x + x0 / k, y0: p.y + y0 / k, x1: p.x + x1 / k, y1: p.y + y1 / k, w, near: near(id) }); };

@@ -1,6 +1,6 @@
 ; Stellaris Strategy Tracker setup, for the current user only, no administrator prompt. Up to version 1.6 the folders, the registry key and the exe carried the earlier name, Save Atlas:
 ; such a version is taken away here, and its records stay where they are (the program copies them over at its first start).
-; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.9.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
+; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.10.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32

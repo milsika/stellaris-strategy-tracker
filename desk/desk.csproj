@@ -8,7 +8,7 @@
     <InvariantGlobalization>true</InvariantGlobalization><SelfContained>true</SelfContained>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Desk.cs" /><Compile Include="../app/Json.cs" /><Compile Include="../app/Env.cs" /><Compile Include="../app/Finder.cs" /><Compile Include="../app/Names.cs" /><Compile Include="../app/Records.cs" /><Compile Include="../app/Trouble.cs" /><Compile Include="../app/Say.cs" /><Compile Include="../app/Host.cs" />
+    <Compile Include="Desk.cs" /><Compile Include="../app/Json.cs" /><Compile Include="../app/Env.cs" /><Compile Include="../app/Finder.cs" /><Compile Include="../app/Names.cs" /><Compile Include="../app/Rules.cs" /><Compile Include="../app/Records.cs" /><Compile Include="../app/Trouble.cs" /><Compile Include="../app/Say.cs" /><Compile Include="../app/Host.cs" />
     <EmbeddedResource Include="res/index.html.gz" LogicalName="index.html.gz" /><EmbeddedResource Include="../app/res/say.json.gz" LogicalName="say.json.gz" />
   </ItemGroup>
 </Project>

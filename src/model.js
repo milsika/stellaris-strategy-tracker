@@ -158,11 +158,12 @@ const Model = (() => {
         species: spRef && spRef.name ? R(spRef.name) : '',
         perks: major ? asArr(c.ascension_perks).map(T) : [],
         trads: major ? asArr(c.traditions).filter(t => /_finish$/.test(t)).map(t => T(String(t).replace(/_finish$/, ''))) : [],
+        ...(major ? { fk: { c: asArr(gov.civics).map(String), p: asArr(c.ascension_perks).map(String), t: asArr(c.traditions).filter(t => /_finish$/.test(t)).map(String), e: asArr(c.edicts).filter(q => q && q.edict && ko(T('edict_' + q.edict))).map(q => String(q.edict)), o: gov.origin ? String(gov.origin) : '' } } : {}), // the game's own keys beside the names, for what each of them does
         stance: major ? (asArr(c.active_policies).filter(q => q && q.policy === 'diplomatic_stance').map(q => T(q.selected))[0] || '') : '',
         loyal: c.overlord !== undefined && c.overlord !== NONE && isNum(c.loyalty) ? Math.round(c.loyalty) : null,
         edicts: major ? asArr(c.edicts).filter(q => q && q.edict).map(q => T('edict_' + q.edict)).filter(ko) : [],
         policy: major ? asArr(c.active_policies).filter(q => q && /^(economic_policy|trade_policy|war_philosophy|border_policy)$/.test(q.policy)).map(q => [T('policy_' + q.policy), T(q.selected)]).filter(q => ko(q[0]) && ko(q[1])) : [],
-        ...(major ? { dw: Weight.country(c, cid, WP, wname), pol: asArr(c.active_policies).filter(q => q && q.policy).map(q => [T('policy_' + q.policy), T(q.selected)]).filter(q => ko(q[0]) && ko(q[1])), agenda: asArr(gov.council_agenda).map(agenda).filter(ko)[0] || '', fac: (facs[cid] || []).sort((a, b) => b.s - a.s), sit: sits[cid] || [], open: trees(asArr(c.traditions)) } : {}),
+        ...(major ? { dw: Weight.country(c, cid, WP, wname), pol: asArr(c.active_policies).filter(q => q && q.policy).map(q => [T('policy_' + q.policy), T(q.selected), String(q.selected)]).filter(q => ko(q[0]) && ko(q[1])), agenda: asArr(gov.council_agenda).map(agenda).filter(ko)[0] || '', fac: (facs[cid] || []).sort((a, b) => b.s - a.s), sit: sits[cid] || [], open: trees(asArr(c.traditions)) } : {}),
         ...(major ? { el: asArr(c.timeline_events).filter(q => q && q.definition === 'timeline_elections' && q.date).map(q => String(q.date)), ...(c.next_election && !/^0+\./.test(String(c.next_election)) ? { nx: String(c.next_election) } : {}) } : {}),
         fleetCap: num(c.fleet_size), sbUsed: num(c.starbase_capacity_used), sbCap: num(c.starbase_capacity),
       };
@@ -321,9 +322,9 @@ const Model = (() => {
     const federations = [];
     for (const [id, f] of Object.entries(sec.federation || {})) {
       if (!f || typeof f !== 'object' || !f.name) continue;
-const g = f.federation_progression || {}; const law = Object.entries(g.laws || {}).map(([a, b]) => [T(a), T(b)]).filter(x => ko(x[0]) && ko(x[1]));
+const g = f.federation_progression || {}; const law = Object.entries(g.laws || {}).map(([a, b]) => [T(a), T(b), String(b)]).filter(x => ko(x[0]) && ko(x[1]));
       federations.push({ id: +id, name: R(f.name), members: asArr(f.members).map(Number), leader: f.leader !== undefined ? +f.leader : null, start: f.start_date || '', assoc: asArr(f.associates).map(Number),
-        kind: g.federation_type ? T(g.federation_type) : '', lvl: num(g.levels), coh: r1(num(g.cohesion)), xp: Math.round(num(g.experience)), laws: law, perks: asArr(g.perks).filter(x => x && x.type && !/_passive$/.test(x.type)).map(x => [num(x.level), T(x.type)]).filter(x => ko(x[1])), last: g.last_succession_date || '', term: +(String(g.succession_term || '').match(/years_(\d+)/) || [])[1] || 0,
+        kind: g.federation_type ? T(g.federation_type) : '', lvl: num(g.levels), coh: r1(num(g.cohesion)), xp: Math.round(num(g.experience)), laws: law, perks: asArr(g.perks).filter(x => x && x.type && !/_passive$/.test(x.type)).map(x => [num(x.level), T(x.type), String(x.type)]).filter(x => ko(x[1])), last: g.last_succession_date || '', term: +(String(g.succession_term || '').match(/years_(\d+)/) || [])[1] || 0,
         envoys: asArr(g.envoy).map(e => L[String(e)]).filter(Boolean).reduce((m, l) => { m[l.country] = (m[l.country] || 0) + 1; return m; }, {}) });
     }
     const wars = [];
@@ -341,10 +342,10 @@ const g = f.federation_progression || {}; const law = Object.entries(g.laws || {
     }
     // ---- community, subject agreements, megastructures
     const gc = sec.galactic_community;
-const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; if (!r || typeof r !== 'object' || !r.type) return null; return { id: +id, n: T(r.type), by: r.country !== undefined && r.country !== NONE ? +r.country : null, y: asArr(r.supporters).map(Number), x: asArr(r.opponents).map(Number), ...(r.pass_date ? { d: r.pass_date } : {}) }; };
+const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; if (!r || typeof r !== 'object' || !r.type) return null; return { id: +id, k: String(r.type), n: T(r.type), ...(r.actual_target && r.actual_target.type === 'country' && r.actual_target.reference !== undefined ? { tg: +r.actual_target.reference } : {}), by: r.country !== undefined && r.country !== NONE ? +r.country : null, y: asArr(r.supporters).map(Number), x: asArr(r.opponents).map(Number), ...(r.pass_date ? { d: r.pass_date } : {}) }; };
     const lead1 = v => (v === undefined || v === null || v === NONE || isNaN(+v) ? null : +v);
     const community = gc && typeof gc === 'object' && asArr(gc.members).length ? { members: asArr(gc.members).map(Number), council: asArr(gc.council).map(Number), formed: gc.community_formed || '', est: gc.council_established || '', seats: num(gc.council_positions), veto: yes(gc.council_veto) ? 1 : 0,
-      vote: gc.voting !== undefined && gc.voting !== NONE ? { ...(reso(gc.voting) || {}), days: num(gc.days) } : null, rest: num(gc.cooldown), elect: num(gc.election), focus: gc.focus ? T(gc.focus) : '', prop: asArr(gc.proposed).map(reso).filter(Boolean), pass: asArr(gc.passed).map(reso).filter(Boolean).map(r => ({ n: r.n, by: r.by, d: r.d || '' })), fail: asArr(gc.failed).map(reso).filter(Boolean).map(r => ({ n: r.n, by: r.by, d: r.d || '' })),
+      vote: gc.voting !== undefined && gc.voting !== NONE ? { ...(reso(gc.voting) || {}), days: num(gc.days) } : null, rest: num(gc.cooldown), elect: num(gc.election), focus: gc.focus ? T(gc.focus) : '', prop: asArr(gc.proposed).map(reso).filter(Boolean), pass: asArr(gc.passed).map(reso).filter(Boolean).map(({ id, ...r }) => ({ ...r, d: r.d || '' })), fail: asArr(gc.failed).map(reso).filter(Boolean).map(({ id, ...r }) => ({ ...r, d: r.d || '' })),
       cust: lead1(gc.custodian), emp: lead1(gc.emperor), fund: gc.emergency_fund ? [Math.round(num(gc.emergency_fund.balance)), num(gc.emergency_fund.contribution_rate), yes(gc.emergency_fund.is_active) ? 1 : 0] : null,
       envoys: asArr(gc.emissaries).map(e => L[String(e)]).filter(Boolean).reduce((m, l) => { m[l.country] = (m[l.country] || 0) + 1; return m; }, {}) } : null;
     const agreements = [];
@@ -379,7 +380,7 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
       free.push({ id: +pid, n: R(p.name), ck: String(p.planet_class), cls: T(p.planet_class), size: num(p.planet_size), sys: +p.coordinate.origin, ...(p.moon_of !== undefined ? { moon: 1 } : {}), ...(md.length ? { md } : {}), ...(p.surveyed_by !== undefined && p.surveyed_by !== NONE ? {} : { dark: 1 }) }); }
     const pend = Pend.read(sec, { T, R, has: k => Loc.has(k), name, major: i => !!(countries[i] && countries[i].major), sysById, planetSys, colOf, shipFleet, fleetOwner, place: f => place(f) });
     for (const [k, v] of Object.entries(pend.td)) if (countries[k]) countries[k].td = v; for (const [k, v] of Object.entries(pend.intel)) if (countries[k]) countries[k].intel = v;
-    return { v: 14, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
+    return { v: 15, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
       systems, countries, leaders, fleets, hulls, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, ideo, market, slaves, folk, pool, gone, tech: LB.B };
   }
 

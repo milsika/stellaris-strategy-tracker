@@ -88,7 +88,7 @@ Names of empires, leaders, technologies and the like are not part of the program
 - Tested with single-player saves of Stellaris 4.5 and 4.6, with mods. Much older saves or heavily modded ones may show gaps.
 - The macOS edition has not been run on a real Mac yet.
 - In the Linux and macOS editions, recording new autosaves needs the browser tab to stay awake. A browser that puts background tabs to sleep pauses it until you look at the tab again.
-- A save holds the values of every empire, so the program shows more than the game screen does. Turn on "Only what the game shows" under Settings if you would rather not see it.
+- A save holds the values of every empire, so the program shows more than the game screen does. Turn on "Show only what the game shows" under Settings if you would rather not see it.
 - Some things are not in a save and are therefore estimated or left out: research progress and time left, the combat strength of armies, storage limits.
 - Names that exist neither in your language nor in English, mostly from mods, appear under their internal names.
 - Names typed in the game, such as renamed planets, stay as they were typed in every language.

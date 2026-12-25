@@ -2,12 +2,16 @@
 // and by the ideology that leads in each system (the countries go grey and render.js lays the ideologies' areas over them).
 // A two-sided scale (blue good or weak, red bad or strong) with grey in the middle; steps stay apart for colour-blind sight too.
 const Shade = (() => {
-  const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력', ideo: '이념 영향권' };
+  const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력', ideo: '이념 영향권', tens: '행성 사회 긴장 (라이블리)', cred: '외교적 신용 (라이블리)' };
+  const can = (s, k) => (k === 'tens' ? Liv.space(s) : k === 'cred' ? Liv.politics(s) : !!MODES[k]); // the last two only mean something in a save with these mods
   const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#767061', r1: '#e2a06c', r2: '#e5432f' }, OFF = '#3b372d', PLAIN = '#625c4e';
   const PACT = /^(non_aggression_pledge|commercial_pact|research_agreement|migration_access|embassy)$/, COLD = /^(is_rival|is_ideological_rival|hostile|closed_borders)$/;
   const memo = new WeakMap();
   const REL = { me: ['우리', TONE.me], ally: ['동맹, 같은 연방, 종속 관계', TONE.b2], pact: ['조약을 맺은 나라', TONE.b1], none: ['특별한 관계 없음', TONE.mid], cold: ['경쟁, 적대, 국경 폐쇄', TONE.r1], war: ['교전 중', TONE.r2] };
   const POW = [[.5, '우리의 절반 아래', TONE.b2], [.8, '우리보다 약함', TONE.b1], [1.25, '우리와 비슷함', TONE.mid], [2, '우리보다 강함', TONE.r1], [Infinity, '우리의 2배 이상', TONE.r2]];
+
+  // mean unrest on the planets of an empire, a step finer than the mod's own bands, and standing in the community by the mod's own words
+  const UNREST = [[10, '10보다 낮음', TONE.b2], [20, '10 이상 (낮음)', TONE.b1], [40, '20 이상 (보통)', TONE.mid], [60, '40 이상 (높음)', TONE.r1], [Infinity, '60 이상 (심각)', TONE.r2]], CREDIT = [[-39, TONE.r2], [-14, TONE.r1], [15, TONE.mid], [40, TONE.b1], [Infinity, TONE.b2]];
 
   function standing(s, id) { // one word for how a country stands towards the player
     const me = s.meta.player; if (id === me) return 'me'; if (Route.foes(s, me).has(id)) return 'war'; if (Route.friends(s, me).has(id)) return 'ally';
@@ -25,6 +29,8 @@ const Shade = (() => {
     if (mode === 'ideo') { for (const c of all) out[c.id] = Render.tone(minor(c) ? OFF : PLAIN); return { pal: out, key: [] }; }
     if (mode === 'rel') { for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const k = standing(s, c.id); put(c.id, k, REL[k][1]); } for (const k in REL) if (n.has(k)) key.push([REL[k][1], REL[k][0], n.get(k)]); }
     else if (mode === 'pow') { const mine = (s.countries[s.meta.player] || {}).mil || 0; for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } if (c.id === s.meta.player) { put(c.id, 'me', TONE.me); continue; } const r = mine ? c.mil / mine : Infinity, i = POW.findIndex(q => r < q[0]); put(c.id, i < 0 ? 4 : i, POW[i < 0 ? 4 : i][2]); } if (n.has('me')) key.push([TONE.me, '우리', n.get('me')]); POW.forEach((q, i) => { if (n.has(i)) key.push([q[2], q[1], n.get(i)]); }); }
+    else if (mode === 'tens') { for (const c of all) { const v = minor(c) ? null : Liv.of(s, c.id).tens; if (v === null) out[c.id] = Render.tone(minor(c) ? OFF : PLAIN); else { const i = UNREST.findIndex(q => v < q[0]); put(c.id, i, UNREST[i][2]); } } UNREST.forEach((q, i) => { if (n.has(i)) key.push([q[2], q[1], n.get(i)]); }); const no = all.filter(c => !minor(c) && Nomad.holds(c) && Liv.of(s, c.id).tens === null).map(c => c.id); if (no.length) key.push([PLAIN, '긴장을 재지 않는 나라', no]); }
+    else if (mode === 'cred') { const no = []; for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } if (!c.gp || c.gp.st === 'no') { out[c.id] = Render.tone(PLAIN); if (Nomad.holds(c)) no.push(c.id); continue; } const i = CREDIT.findIndex(q => c.gp.cr < q[0]); put(c.id, i, CREDIT[i][1]); } for (let i = CREDIT.length - 1; i >= 0; i--) if (n.has(i)) key.push([CREDIT[i][1], Liv.credit(s.countries[n.get(i)[0]].gp.cr), n.get(i)]); if (no.length) key.push([PLAIN, '비회원국', no]); }
     else { const b = blocs(s, pal); for (const c of all) { if (minor(c)) { out[c.id] = Render.tone(OFF); continue; } const g = b.l.find(q => q.ids.has(c.id)); if (g && g.tone) put(c.id, g, null, g.tone); else put(c.id, 'alone', TONE.mid); } b.l.filter(g => n.has(g)).sort((x, y) => n.get(y).length - n.get(x).length).forEach(g => key.push([g.tone.swatch, g.n, n.get(g), g.lead])); if (n.has('alone')) key.push([TONE.mid, '연방도 종속 관계도 없음', n.get('alone')]); }
     if (all.some(c => minor(c) && c.systems > 0)) key.push([OFF, 'NPC 세력', null]); return { pal: out, key };
   }
@@ -37,10 +43,10 @@ const Shade = (() => {
     if (none) key.push([PLAIN, `어느 이념도 닿지 않은 영토, 성계 ${none}곳`, null]); return { tones, key };
   }
   function get(s, pal, mode, seen, snaps) {
-    if (!MODES[mode] || mode === 'own' || mode === 'apart') return { pal, key: [] }; let m = memo.get(s); if (!m || m.of !== pal) memo.set(s, m = { of: pal }); const r = m[mode] || (m[mode] = make(s, pal, mode));
+    if (!can(s, mode) || mode === 'own' || mode === 'apart') return { pal, key: [] }; let m = memo.get(s); if (!m || m.of !== pal) memo.set(s, m = { of: pal }); const r = m[mode] || (m[mode] = make(s, pal, mode));
     if (mode === 'ideo') { const n = (snaps || []).length, k = seen ? 'seen' : 'all'; if (!m.creed || m.creed.n !== n) m.creed = { n }; if (seen) m.creed.seen = creed(s, seen, snaps); else if (!m.creed.all) m.creed.all = creed(s, null, snaps); const c = m.creed[k]; return { pal: r.pal, key: c.key, creed: c.tones }; }
     return { pal: r.pal, key: r.key.map(([c, t, ids, lead]) => { const l = ids && (seen ? ids.filter(i => seen(i)) : ids); return [c, seen && lead !== undefined && !seen(lead) ? '만나지 못한 나라의 세력' : t, l && l.length]; }).filter(q => q[2] === null || q[2] > 0) };
   }
-  return { MODES, TONE, standing, get };
+  return { MODES, TONE, can, standing, get };
 })();
 if (typeof module !== 'undefined') module.exports = Shade;

@@ -3,7 +3,7 @@ const Model = (() => {
   const SECTIONS = ['version', 'name', 'date', 'player', 'galactic_object', 'starbase_mgr', 'planets', 'country',
     'federation', 'leaders', 'fleet', 'war', 'galaxy', 'galaxy_radius', 'species_db', 'ships', 'ship_design',
     'galactic_community', 'agreements', 'megastructures', 'truce', 'colony', 'sectors', 'army', 'ground_combat', 'pop_jobs', 'pop_groups',
-    'buildings', 'districts', 'zones', 'zone_slots', 'fleet_template', 'bypasses', 'natural_wormholes', 'deposit', 'resolution', 'council_positions', 'archaeological_sites', 'astral_rifts', 'nebula', 'ideologies', 'pop_factions', 'situations', 'tenets', 'patron_relations', 'market', 'slave_market_manager', 'spy_networks', 'construction', 'first_contacts', 'debris'];
+    'buildings', 'districts', 'zones', 'zone_slots', 'fleet_template', 'bypasses', 'natural_wormholes', 'deposit', 'resolution', 'council_positions', 'archaeological_sites', 'astral_rifts', 'nebula', 'ideologies', 'pop_factions', 'situations', 'tenets', 'patron_relations', 'market', 'slave_market_manager', 'spy_networks', 'construction', 'first_contacts', 'debris', 'mods', 'flags', 'saved_event_target'];
   const NONE = 4294967295;
   const asArr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
   const num = v => (typeof v === 'number' ? v : (v == null ? 0 : parseFloat(v) || 0));
@@ -218,7 +218,7 @@ const Model = (() => {
       const loc = mm.coordinate ? mm.coordinate.origin : undefined;
       const sysId = loc === undefined || loc === NONE ? null : +loc;
       const gather = f.ship_class === 'shipclass_mining_station' ? 'mi' : f.ship_class === 'shipclass_research_station' ? 're' : null;
-      if (gather) { const y = sysById.get(sysId); if (y) y[gather] = (y[gather] || 0) + 1; continue; }
+      const civil = Liv.kind(f); if (gather) { const y = sysById.get(sysId); if (y && !civil) y[gather] = (y[gather] || 0) + 1; continue; } // the freighters of Lively Space sail under the class of a mining station
       const transport = f.ship_class === 'shipclass_transport';
       const mp = num(f.military_power), ids = asArr(f.ships), base = f.ship_class === 'shipclass_starbase', roams = base && Hulls.roams(String(shipSize(ids[0])));
       if (mp <= 0 && !transport && !roams && f.ship_class !== 'shipclass_military_special') continue; // the game gives a colossus no military power at all
@@ -234,7 +234,7 @@ const Model = (() => {
       const made = [...comp].sort((a, b) => b[1] - a[1]); for (const [k] of made) { const g = Hulls.grown(k); if (g && !hulls[k]) hulls[k] = Loc.has(g + '_class_cap') ? T(g + '_class_cap') : T(g); }
       const o = { comp: made.map(([k, v]) => [size(k), v]), h: made.map(q => q[0]), id: +fid, c: +owner, name: R(f.name), mp, ships: ids.length, sys: sysId, station: !!station, cls: f.ship_class || '', hp: hp.map(Math.round) };
       if (transport) o.tr = 1; else if (!station) Arms.count(arms, owner, wp);
-      if (cmd) o.cmd = who(cmd);
+      if (cmd) o.cmd = who(cmd); if (civil) o.lv = civil;
       const wl = {}; for (const [k, v] of Object.entries(wp)) { const n = T(k); wl[n] = (wl[n] || 0) + v; }
       const wt = Object.entries(wl).sort((a, b) => b[1] - a[1]).slice(0, 10); if (wt.length) o.wp = wt;
       if (!station) {
@@ -380,7 +380,10 @@ const RS = sec.resolution || {}; const reso = id => { const r = RS[String(id)]; 
       free.push({ id: +pid, n: R(p.name), ck: String(p.planet_class), cls: T(p.planet_class), size: num(p.planet_size), sys: +p.coordinate.origin, ...(p.moon_of !== undefined ? { moon: 1 } : {}), ...(md.length ? { md } : {}), ...(p.surveyed_by !== undefined && p.surveyed_by !== NONE ? {} : { dark: 1 }) }); }
     const pend = Pend.read(sec, { T, R, has: k => Loc.has(k), name, major: i => !!(countries[i] && countries[i].major), sysById, planetSys, colOf, shipFleet, fleetOwner, place: f => place(f) });
     for (const [k, v] of Object.entries(pend.td)) if (countries[k]) countries[k].td = v; for (const [k, v] of Object.entries(pend.intel)) if (countries[k]) countries[k].intel = v;
-    return { v: 15, build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
+    const liv = Liv.read(sec, { T, keep: i => !!(countries[i] && countries[i].major), members: new Set(community ? community.members : []), planet: colPlanet, fleetOwner });
+    if (liv) { for (const k of colonies) if (liv.col.has(k.id)) k.lv = liv.col.get(k.id); for (const [k, v] of Object.entries(liv.land)) if (countries[k]) countries[k].lv = v; for (const [k, v] of Object.entries(liv.pol)) if (countries[k]) countries[k].gp = v; for (const [k, v] of liv.own) if (countries[k]) countries[k].of = v; }
+    for (const [k, v] of Object.entries(Pre.read(sec, { T, ko, colony: p => owner.get(colOf.get(p)), owner: fleetOwner }))) if (countries[k]) countries[k].pre = v;
+    return { v: 15, ...(liv ? { lively: liv.sum } : {}), build: pend.build, free, meta: { cat, res, stars, fp: h.toString(36), sig, name: String(sec.name || ''), date, year, version: String(sec.version || ''), player: playerId, radius: num(sec.galaxy_radius), file: fileName || '', galaxy: sec.galaxy ? { shape: sec.galaxy.shape, template: sec.galaxy.template, mid: num(sec.galaxy.mid_game_start), end: num(sec.galaxy.end_game_start), win: num(sec.galaxy.victory_year), diff: String(sec.galaxy.difficulty || ''), aggr: String(sec.galaxy.aggressiveness || ''), crises: num(sec.galaxy.crises), crisis: String(sec.galaxy.crisis_type || ''), scale: String(sec.galaxy.scaling || ''), tech: num(sec.galaxy.technology), trad: num(sec.galaxy.traditions), iron: sec.galaxy.ironman === true || sec.galaxy.ironman === 'yes' } : null },
       systems, countries, leaders, fleets, hulls, colonies, sectors, armies, battles, federations, wars, community, agreements, megas, ideas, ideo, market, slaves, folk, pool, gone, tech: LB.B };
   }
 

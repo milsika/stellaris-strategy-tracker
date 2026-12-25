@@ -4,7 +4,7 @@ const Kind = (() => {
   const RULES = [[/^(default)$/, 'empire'], [/^(fallen_empire|awakened_fallen_empire)$/, 'fallen'], [/^enclave_mercenary|mercenar/, 'merc'], [/enclave|caravaneer/, 'enclave'], [/pirate|marauder|raider|awakened_marauders/, 'pirate'], [/^(swarm|extradimensional|ai_empire|synth_queen|synthetic_queen|cetana|gr[ae]y_goo|crisis)/, 'crisis'], [/^guardian_|origin_dragon/, 'guardian'], [/^primitive/, 'primitive'], [/^(lively_civil|livespace_)/, 'civil'], [/voidworm|crystal|tiyanki|amoeba|drone|cloud|cuthol|vluur|whelp|shroud_spirits|ratling|fauna|swarmling/, 'fauna']];
   const of = t => { for (const [re, k] of RULES) if (re.test(t || '')) return k; return 'other'; };
   const NPC = ['enclave', 'merc', 'pirate', 'crisis', 'guardian', 'fauna', 'primitive', 'civil', 'other'];
-  const START = { shade: 'own', fallen: true, inRank: false, npc: { enclave: true, merc: true, pirate: true, crisis: true, guardian: true, fauna: false, primitive: false, civil: false, other: false } };
+  const START = { shade: 'own', fallen: true, inRank: false, npc: { enclave: true, merc: true, pirate: true, crisis: true, guardian: true, fauna: false, primitive: true, civil: false, other: false } };
 
   // NPC countries that are really somewhere: they own systems or have fleets or stations
   const memo = new WeakMap(); function npcs(s) {

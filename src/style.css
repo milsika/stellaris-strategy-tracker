@@ -202,3 +202,5 @@ html.lat .fk td.kw{overflow-wrap:normal;max-width:150px}
 html.lat .pwr th,html.lat .pwr th button{white-space:normal;vertical-align:bottom}html.lat .pwr th:not(.g) button{text-align:right}html.lat .pwr th:first-child{text-align:left}html.lat #pane .tight.pwr td:first-child{min-width:120px;max-width:220px}html.lat #pane .pwr th:nth-child(2) button,html.lat #pane .pwr th:nth-child(3) button{white-space:nowrap}
 #pane table.wr th:not(:first-child):not(.t):not(.g):not(.wl) button{text-align:inherit}
 :lang(zh) #pane p,:lang(ja) #pane p,:lang(zh) dialog p,:lang(ja) dialog p{word-break:normal;line-break:strict}
+/* 1.11: the tab of the Lively series */
+.meter{height:5px;background:var(--rule);border-radius:2px;margin:7px 0 3px;max-width:520px}.meter i{display:block;height:100%;border-radius:2px;background:var(--brass)}

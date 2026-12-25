@@ -36,8 +36,8 @@ def publish(rid, to):
 
 
 def licenses(rid):
-    # what travels with every download: the font's license from the Windows setup and the .NET runtime's own two files
-    out = {'A2Z font OFL.txt': os.path.join(A, 'setup', 'licenses', 'A2Z font OFL.txt')}
+    # what travels with every download: the fonts' licenses from the Windows setup and the .NET runtime's own two files
+    out = {n: os.path.join(A, 'setup', 'licenses', n) for n in ('A2Z font OFL.txt', 'Outfit font OFL.txt', 'Onest font OFL.txt')}
     packs = os.path.join(os.path.expanduser('~'), '.nuget', 'packages', 'microsoft.netcore.app.runtime.' + rid)
     newest = sorted(os.listdir(packs), key=lambda v: [int(n) if n.isdigit() else 0 for n in re.split(r'[.-]', v)])[-1]
     out['dotnet runtime LICENSE.txt'] = os.path.join(packs, newest, 'LICENSE.TXT')

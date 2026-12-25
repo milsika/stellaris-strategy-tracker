@@ -15,7 +15,9 @@ node tests/nt.js /path/to/standin-home tests/selfcheck.js
 
 Environment variables of the harness: `UI` is the language of the stand-in Windows (`ko` by default), `PICK` the folder its folder dialog answers with, `GAMES` a `|`-separated list of folders other shops would name for the game.
 
-`names.js` needs nothing but Node: `node tests/names.js` checks how names are put together from the game's name files (grammar tags, forms by gender, one-word names), with made-up words.
+`names.js` needs nothing but Node: `node tests/names.js` checks how names are put together from the game's name files, with made-up words: grammar tags, forms by gender and case, a form a place asks for (`$2&gen$`), tags handed on from a part (`&!1`), the way each language joins an adjective to its noun (`adj_format`), numbered names and one-word names.
+
+The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes the stand-in Windows speak that language.
 
 ## The Linux and macOS editions
 

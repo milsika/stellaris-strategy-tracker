@@ -1,12 +1,13 @@
 // Animated GIF encoder: one shared 255-colour palette (median cut over all frames) + transparent deltas.
 const Gif = (() => {
-  function histogram(hist, rgba) { for (let i = 0; i < rgba.length; i += 4) hist[((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3)]++; }
-  function medianCut(hist, max) {
-    let pts = []; for (let i = 0; i < 32768; i++) if (hist[i]) pts.push([(i >> 10) & 31, (i >> 5) & 31, i & 31, Math.sqrt(hist[i])]);
+  // counts the colours in steps of 8; sum keeps the real ones, so that a dark blue does not turn green on the way
+  function histogram(hist, sum, rgba) { for (let i = 0; i < rgba.length; i += 4) { const k = ((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3); hist[k]++; sum[k * 3] += rgba[i]; sum[k * 3 + 1] += rgba[i + 1]; sum[k * 3 + 2] += rgba[i + 2]; } }
+  function medianCut(hist, sum, max) {
+    let pts = []; for (let i = 0; i < 32768; i++) if (hist[i]) pts.push([(i >> 10) & 31, (i >> 5) & 31, i & 31, Math.sqrt(hist[i]), i]);
     const mk = p => { const lo = [31, 31, 31], hi = [0, 0, 0]; let w = 0; for (const q of p) { w += q[3]; for (let c = 0; c < 3; c++) { if (q[c] < lo[c]) lo[c] = q[c]; if (q[c] > hi[c]) hi[c] = q[c]; } } const r = [hi[0] - lo[0], (hi[1] - lo[1]) * 1.2, hi[2] - lo[2]]; const ax = r.indexOf(Math.max(...r)); return { p, w, ax, r: r[ax] }; };
     let boxes = [mk(pts)];
     while (boxes.length < max) { let bi = -1, bs = 0; boxes.forEach((b, i) => { const s = b.r * Math.pow(b.w, .55); if (b.p.length > 1 && s > bs) { bs = s; bi = i; } }); if (bi < 0) break; const b = boxes[bi]; b.p.sort((x, y) => x[b.ax] - y[b.ax]); let acc = 0, cut = 1; for (let i = 0; i < b.p.length; i++) { acc += b.p[i][3]; if (acc >= b.w / 2) { cut = Math.min(Math.max(1, i + 1), b.p.length - 1); break; } } boxes.splice(bi, 1, mk(b.p.slice(0, cut)), mk(b.p.slice(cut))); }
-    return boxes.map(b => { const s = [0, 0, 0]; for (const q of b.p) for (let c = 0; c < 3; c++) s[c] += q[c] * q[3]; return s.map(v => Math.round(Math.min(255, (v / b.w) * 8 + 4))); });
+    return boxes.map(b => { const s = [0, 0, 0]; for (const q of b.p) for (let c = 0; c < 3; c++) s[c] += sum[q[4] * 3 + c] / hist[q[4]] * q[3]; return s.map(v => Math.round(Math.min(255, v / b.w))); });
   }
   function lut(pal) { const L = new Uint8Array(32768); for (let i = 0; i < 32768; i++) { const r = ((i >> 10) & 31) * 8 + 4, g = ((i >> 5) & 31) * 8 + 4, b = (i & 31) * 8 + 4; let bd = 1e9, bi = 0; for (let j = 0; j < pal.length; j++) { const p = pal[j]; const d = (r - p[0]) ** 2 * .9 + (g - p[1]) ** 2 * 1.4 + (b - p[2]) ** 2 * .7; if (d < bd) { bd = d; bi = j; } } L[i] = bi; } return L; }
   function lzw(idx, out) {
@@ -20,9 +21,9 @@ const Gif = (() => {
   class Bytes { constructor() { this.a = new Uint8Array(1 << 20); this.n = 0; } push(b) { if (this.n === this.a.length) { const t = new Uint8Array(this.a.length * 2); t.set(this.a); this.a = t; } this.a[this.n++] = b; } u16(v) { this.push(v & 255); this.push((v >> 8) & 255); } str(s) { for (let i = 0; i < s.length; i++) this.push(s.charCodeAt(i)); } done() { return this.a.slice(0, this.n); } }
   // getFrame(i) -> ImageData; delays in ms
   async function encode(count, w, h, getFrame, delays, onStep) {
-    const hist = new Float64Array(32768); const every = Math.max(1, Math.floor(count / 10));
-    for (let i = 0; i < count; i += every) histogram(hist, (await getFrame(i)).data); if ((count - 1) % every) histogram(hist, (await getFrame(count - 1)).data);
-    const pal = medianCut(hist, 255), L = lut(pal), T = 255; const o = new Bytes(); o.str('GIF89a'); o.u16(w); o.u16(h); o.push(0xF7); o.push(0); o.push(0); for (let i = 0; i < 256; i++) { const p = pal[i] || [0, 0, 0]; o.push(p[0]); o.push(p[1]); o.push(p[2]); }
+    const hist = new Float64Array(32768), sum = new Float64Array(32768 * 3); const every = Math.max(1, Math.floor(count / 10));
+    for (let i = 0; i < count; i += every) histogram(hist, sum, (await getFrame(i)).data); if ((count - 1) % every) histogram(hist, sum, (await getFrame(count - 1)).data);
+    const pal = medianCut(hist, sum, 255), L = lut(pal), T = 255; const o = new Bytes(); o.str('GIF89a'); o.u16(w); o.u16(h); o.push(0xF7); o.push(0); o.push(0); for (let i = 0; i < 256; i++) { const p = pal[i] || [0, 0, 0]; o.push(p[0]); o.push(p[1]); o.push(p[2]); }
     o.push(0x21); o.push(0xFF); o.push(11); o.str('NETSCAPE2.0'); o.push(3); o.push(1); o.u16(0); o.push(0);
     let prev = null;
     for (let f = 0; f < count; f++) {

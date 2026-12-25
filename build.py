@@ -9,7 +9,7 @@ import subprocess
 colors = rd(A + 'src/colors.json').strip() # the map colours by name, as the game's flags/colors.txt lists them
 pack = lambda s: b64(gzip.compress(s.encode('utf-8'), 9, mtime=0))
 src = {n: strip(rd(f'{A}src/{n}.js')) for n in ['pdx', 'loc', 'model', 'unzip', 'render', 'gif', 'budget', 'route', 'diff', 'prompt', 'views', 'tools', 'home', 'weight', 'kind', 'compare', 'more', 'bridge', 'old', 'arms', 'shade', 'find', 'sets', 'nomad', 'settings', 'lang', 'watch', 'board', 'goals', 'own', 'sheet', 'market', 'bazaar', 'people', 'folk', 'life', 'roster', 'lab', 'study', 'saga', 'hab', 'wars', 'expand', 'brief', 'mapdata', 'stage', 'pend', 'works', 'intel', 'tops', 'ideo', 'creed']}
-VERSION, BUILT = '1.8.0', '2026-12-25'
+VERSION, BUILT = '1.9.0', '2026-12-25'
 # where the program is published; empty until the pages exist, and the buttons that lead there stay away
 GITHUB = 'https://github.com/milsika/stellaris-strategy-tracker'
 LINKS = {'home': GITHUB + '/releases/latest', 'issues': GITHUB + '/issues', 'workshop': ''}

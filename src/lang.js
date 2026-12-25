@@ -1,7 +1,7 @@
 // Changing the language opens the page again with the other set of texts. LANG, LANGS, LM, VERSION and BUILT are written in front of this by the build:
 // LANGS lists the languages the page comes in, LM is what lang/langs.json says about this one.
 const Lang = {
-  html: LM.html, since: LM.since || '', font: LM.font, faces: LM.faces, wide: !!LM.wide, myriad: LM.myriad || null, tok: LM.tok, sheet: LM.sheet,
+  html: LM.html, since: LM.since || '', font: LM.font, faces: LM.faces, wide: !!LM.wide, myriad: LM.myriad || null, tok: LM.tok, sheet: LM.sheet, colon: LM.colon || ': ', // colon: what stands between a name and what is said about it, where the two are joined outside a translated text
   month: m => (LM.months || [])[m - 1] || m,
   // a number with its noun in the form the language uses for that number: "1 fleet", "3 fleets". A number that is written out ("1,204", "3.5K") counts as what it reads
   count(n, ...f) { if (f.length < 2) return `${n} ${f[0]}`; const v = typeof n === 'number' ? n : /^-?[\d,]+(\.\d+)?$/.test(String(n)) ? Number(String(n).replace(/,/g, '')) : NaN; let c = 'many'; if (isFinite(v)) try { c = (Lang.rule || (Lang.rule = new Intl.PluralRules(LM.html))).select(v); } catch (e) { c = v === 1 ? 'one' : 'many'; }

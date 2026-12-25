@@ -356,12 +356,20 @@
   // A table of shares can have more columns than the panel is wide, above all with long English headings: then the headings of its columns are set upright
   function fit(e) { // a table wider than the panel gets its column headers upright. Each header is measured lying flat and then turned as a whole: upright writing is not the same in every browser (WebKit keeps a button's words flat)
     for (const [q, v] of [['.ev .lv', '--lv'], ['.mt > :first-child', '--mt'], ['.evs li > :first-child', '--evd']]) { e.style.removeProperty(v); let w = 0; for (const x of e.querySelectorAll(q)) if (x.scrollWidth > x.clientWidth + 1) w = Math.max(w, x.scrollWidth); if (w) e.style.setProperty(v, w + 2 + 'px'); } // a label too long for its column widens that column for the whole screen
+    const room = x => { let p = x.parentElement; while (p !== e && !p.clientWidth) p = p.parentElement; if (!p.clientWidth) return Infinity; const cs = getComputedStyle(p); return p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1; }; // the room a thing has: its nearest parent that has a box of its own (a group that only passes its children on has none)
+    // a row of switches too long for the panel breaks into lines
+    for (const g of e.querySelectorAll('.seg:not(.many)')) { g.classList.remove('fold'); if (g.scrollWidth > g.clientWidth + 1 || g.offsetWidth > room(g)) g.classList.add('fold'); }
+    // any other table too wide, one step at a time until it fits, so that no column is ever cut off: its headings may break into lines (wr), then the headings are set smaller and the words of its text cells may break (sq), and last the words of the headings too (sq2)
+    // a first column that its own limit makes too narrow for one long word loses that limit
+    for (const t of e.querySelectorAll('table')) { t.classList.remove('fw'); for (const c of t.querySelectorAll('tbody td:first-child')) if (c.scrollWidth > c.clientWidth + 1) { t.classList.add('fw'); break; } }
+    const squeeze = (t, steps) => { for (const c of steps) { if (t.offsetWidth <= room(t)) break; t.classList.add(c); } };
+    for (const t of e.querySelectorAll('table:not(.ht)')) { t.classList.remove('wr', 'sq', 'sq2'); squeeze(t, ['wr', 'sq', 'sq2']); }
     for (const t of e.querySelectorAll('table.ht')) {
-      t.classList.remove('vh'); for (const v of t.querySelectorAll('thead th.w2 > .vt')) { v.style.cssText = ''; v.firstChild.style.cssText = ''; }
-      const p = t.parentElement, cs = getComputedStyle(p); if (t.offsetWidth <= p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1) continue;
+      t.classList.remove('vh', 'sq', 'sq2'); for (const v of t.querySelectorAll('thead th.w2 > .vt')) { v.style.cssText = ''; v.firstChild.style.cssText = ''; }
+      if (t.offsetWidth <= room(t)) continue;
       for (const h of t.querySelectorAll('thead th.w2')) if (!h.firstElementChild || !h.firstElementChild.classList.contains('vt')) { const v = document.createElement('span'), i = document.createElement('span'); v.className = 'vt'; i.className = 'vi'; i.append(...h.childNodes); v.append(i); h.append(v); }
       const vs = [...t.querySelectorAll('thead th.w2 > .vt')]; t.classList.add('vm'); const box = vs.map(v => { const r = v.firstChild.getBoundingClientRect(); return [Math.ceil(r.width) + 1, Math.ceil(r.height)]; }); t.classList.remove('vm');
-      vs.forEach((v, i) => { const [w, h] = box[i], q = v.firstChild; v.style.width = h + 'px'; v.style.height = w + 'px'; q.style.width = w + 'px'; q.style.transform = `translateX(${h}px) rotate(90deg)`; }); t.classList.add('vh');
+      vs.forEach((v, i) => { const [w, h] = box[i], q = v.firstChild; v.style.width = h + 'px'; v.style.height = w + 'px'; q.style.width = w + 'px'; q.style.transform = `translateX(${h}px) rotate(90deg)`; }); t.classList.add('vh'); squeeze(t, ['sq', 'sq2']);
     }
   }
   function pairs(e) { for (const first of e.querySelectorAll('.item')) { const p = first.previousElementSibling; if ((p && p.classList.contains('item')) || first.parentNode.classList.contains('two')) continue; const run = [first]; for (let n = first.nextElementSibling; n && n.classList.contains('item'); n = n.nextElementSibling) run.push(n); if (run.length < 2) continue; const box = document.createElement('div'); box.className = 'two'; first.before(box); box.append(...run); } }

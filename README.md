@@ -69,8 +69,9 @@ While the program stays open during play, it records every new autosave and can 
 | | |
 |---|---|
 | ![The whole galaxy, save by save](docs/images/feature_1_galaxy_map.jpg) | ![Know what needs doing](docs/images/feature_2_overview.jpg) |
-| ![Every empire, side by side](docs/images/feature_3_rankings.jpg) | ![Any empire in detail](docs/images/feature_4_empires.jpg) |
-| ![Read the war before you fight it](docs/images/feature_5_wars.jpg) | ![Hand the situation to an AI](docs/images/feature_6_ai_prompt.jpg) |
+| ![Every empire, side by side](docs/images/feature_3_rankings.jpg) | ![What every resolution really does](docs/images/feature_4_resolutions.jpg) |
+| ![Made for the Lively series](docs/images/feature_5_lively_series.jpg) | ![Any empire in detail](docs/images/feature_6_empires.jpg) |
+| ![Read the war before you fight it](docs/images/feature_7_wars.jpg) | ![Hand the situation to an AI](docs/images/feature_8_ai_prompt.jpg) |
 
 ## Languages
 

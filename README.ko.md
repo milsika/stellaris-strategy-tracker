@@ -69,8 +69,9 @@ English: [README.md](README.md)
 | | |
 |---|---|
 | ![지도만 보기](docs/images/ko_2_map.jpg) | ![모든 나라의 행성](docs/images/ko_3_planets.jpg) |
-| ![가장 강한 함대](docs/images/ko_4_fleets.jpg) | ![전쟁](docs/images/ko_5_war.jpg) |
-| ![경제](docs/images/ko_6_economy.jpg) | ![프롬프트](docs/images/ko_8_prompt.jpg) |
+| ![가장 강한 함대](docs/images/ko_4_fleets.jpg) | ![결의안과 효과](docs/images/ko_9_resolutions.jpg) |
+| ![라이블리 시리즈](docs/images/ko_7_lively.jpg) | ![경제](docs/images/ko_6_economy.jpg) |
+| ![전쟁](docs/images/ko_5_war.jpg) | ![프롬프트](docs/images/ko_8_prompt.jpg) |
 
 ## 언어
 

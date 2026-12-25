@@ -41,6 +41,17 @@ const Sky = (() => {
     x2.putImageData(im, 0, 0); last = { sig, c }; return c;
   }
 
+  // ---------- the heart of the galaxy: a quiet glow in the empty middle, brightest at the centre, with the dust drawn into two arms around it. It ends before the first systems begin
+  let heart = null;
+  function core(g) {
+    let near = Infinity; for (const p of g.P) near = Math.min(near, Math.hypot(p.x, p.y)); const open = near / g.R, r = g.R * Math.min(.3, Math.max(.13, open)), dim = open > .1 ? 1 : .45; // a galaxy whose middle is full of systems gets a faint one
+    if (!heart) { clouds(); const N = 384; heart = sheet(N, N); const x2 = heart.getContext('2d'), im = x2.createImageData(N, N), a = im.data, d = dice(23); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = (x + .5) / N * 2 - 1, v = (y + .5) / N * 2 - 1, q = Math.hypot(u, v), i = (y * N + x) * 4; a[i + 3] = 255; if (q >= 1) continue; const t = Math.atan2(v, u) + 2.6 * Math.log(q + .06), arm = .5 + .5 * Math.cos(2 * t), fx = Math.min(D - 1, ((.5 + .5 * q * Math.cos(t)) * (D - 1)) | 0), fy = Math.min(D - 1, ((.5 + .5 * q * Math.sin(t)) * (D - 1)) | 0), f = fog[fy * D + fx];
+      const edge = soft(clamp((1 - q) * 1.7)), ball = Math.exp(-q * q / .012) * .62 + Math.exp(-q * q / .075) * .42, disc = Math.exp(-q / .42) * (.12 + .5 * arm * f + .22 * f) * .95, l = (1 - Math.exp(-(ball * 1.35 + disc) * 1.45)) * edge, h = clamp(q * 1.7), j = (d() - .5) * 1.4; a[i] = l * (255 - 62 * h) + j; a[i + 1] = l * (226 - 92 * h) + j; a[i + 2] = l * (178 - 60 * h) + j;
+    } x2.putImageData(im, 0, 0); }
+    return { r: r * 1.04, dim };
+  }
+
   // the last sky is kept: while land moves or a name lights up, the space behind it is the same
   let kept = null;
   function draw(ctx, g, view, box, ui, mode) {
@@ -51,7 +62,7 @@ const Sky = (() => {
   // mode: nothing for the whole sky; 'stars' without the dust, for a GIF, whose few colours would turn the dust into bands; 'plain' without both, for a picture that an AI reads and could take a star of the sky for a system
   function paint(ctx, g, view, box, ui, mode) {
     const m = ctx.getTransform(), k = view.k, cx = box.x + box.w / 2, cy = box.y + box.h / 2; ctx.save(); ctx.fillStyle = '#07080b'; ctx.fillRect(box.x, box.y, box.w, box.h);
-    ctx.globalCompositeOperation = 'lighter'; const E = g.R * REACH; if (!mode) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(dust(g), cx + (-E - view.cx) * k, cy + (-E - view.cy) * k, 2 * E * k, 2 * E * k); }
+    ctx.globalCompositeOperation = 'lighter'; const E = g.R * REACH; if (!mode) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(dust(g), cx + (-E - view.cx) * k, cy + (-E - view.cy) * k, 2 * E * k, 2 * E * k); const c = core(g); ctx.globalAlpha = c.dim * .8; ctx.drawImage(heart, cx + (-c.r - view.cx) * k, cy + (-c.r - view.cy) * k, 2 * c.r * k, 2 * c.r * k); ctx.globalAlpha = 1; }
     if (mode !== 'plain') { const s = m.a * ui, slow = .16; ctx.setTransform(s, 0, 0, s, m.e + (cx - view.cx * k * slow) * m.a, m.f + (cy - view.cy * k * slow) * m.a); ctx.fillStyle = ctx.createPattern(stars(), 'repeat'); const i = ctx.getTransform().inverse(), p = new DOMPoint(m.e + box.x * m.a, m.f + box.y * m.a).matrixTransform(i), q = new DOMPoint(m.e + (box.x + box.w) * m.a, m.f + (box.y + box.h) * m.a).matrixTransform(i); ctx.fillRect(p.x, p.y, q.x - p.x, q.y - p.y); }
     ctx.restore();
   }

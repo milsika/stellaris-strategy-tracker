@@ -19,6 +19,8 @@ Environment variables of the harness: `UI` is the language of the stand-in Windo
 
 `hulls.js` needs nothing but Node either: `node tests/hulls.js` reads a small made-up save with a colossus, a juggernaut, ion cannons, a deep space citadel, living ships and the hulls of mods, and checks the figures of military strength made from it.
 
+`lively.js` is one more of that kind: `node tests/lively.js` reads a made-up save with planet governments of Lively Space, standings of Lively Politics and a civilization in the bronze age, and checks what is made of them.
+
 The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes the stand-in Windows speak that language.
 
 ## The Linux and macOS editions

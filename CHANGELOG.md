@@ -12,6 +12,7 @@
 - A new look after Lively Royal UI: darker panels, thin gold frames and the same colors, and a galaxy map with nebulae, stars and a quiet glow at the core. The brightness of the sky was kept low so that borders and names stay easy to read. An exported GIF leaves out the nebulae and the glow, and the map picture made for an AI leaves out the whole sky.
 - The plates behind empire names on the map have the same margin on all four sides, measured from the letters themselves.
 - Fixed: freighters of Lively Space were counted as mining stations.
+- Fixed: the notes under an exported map ran off the right edge of the picture in English and other languages. They now go on lines of their own.
 - Records use a new format (15). Records of earlier versions still open; while their save is still there, they are read again and filled in at the next start.
 
 ## 1.10.0

@@ -34,7 +34,7 @@ const Sky = (() => {
     const top = [...near].sort((a, b) => a - b)[Math.floor(Q * Q * .93)] || 1, c = sheet(D, D), x2 = c.getContext('2d'), im = x2.createImageData(D, D), a = im.data, r = dice(9);
     for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
       const u = Math.min(Q - 1.001, Math.max(0, (x + .5) / D * Q - .5)), v = Math.min(Q - 1.001, Math.max(0, (y + .5) / D * Q - .5)), i = u | 0, j = v | 0, fu = u - i, fv = v - j, k = j * Q + i, n = (near[k] * (1 - fu) + near[k + 1] * fu) * (1 - fv) + (near[k + Q] * (1 - fu) + near[k + Q + 1] * fu) * fv;
-      const at = y * D + x, d = clamp(n / top), f = fog[at], q = Math.hypot(x / D * 2 - 1, y / D * 2 - 1), far = clamp(q * REACH), out = clamp((1 - q) * 1.9), lum = d * (.2 + 1.0 * f * f) + .44 * f * f * out, h = hue[at] * .6 + far * .4, jit = (r() - .5) * 1.6;
+      const at = y * D + x, d = clamp(n / top), f = fog[at], q = Math.hypot(x / D * 2 - 1, y / D * 2 - 1), far = clamp(q * REACH), out = clamp((1 - q) * 1.9), lum = d * (.2 + 1.0 * f * f) + .44 * f * f * out, h = hue[at] * .6 + far * .4, jit = (r() - .5) * 1.6 * clamp(out * 4); // no grain where the dust has ended, or its last pixel would show as an edge
       // warm at the heart, blue further out, a breath of violet and teal in between
       const warm = clamp(1 - h * 1.9), cool = clamp(h * 1.6 - .5), mid = clamp(1 - warm - cool); a[at * 4] = lum * (134 * warm + 86 * mid + 34 * cool) + jit; a[at * 4 + 1] = lum * (106 * warm + 62 * mid + 78 * cool) + jit; a[at * 4 + 2] = lum * (84 * warm + 118 * mid + 122 * cool) + jit; a[at * 4 + 3] = 255;
     }
@@ -47,7 +47,7 @@ const Sky = (() => {
     let near = Infinity; for (const p of g.P) near = Math.min(near, Math.hypot(p.x, p.y)); const open = near / g.R, r = g.R * Math.min(.3, Math.max(.13, open)), dim = open > .1 ? 1 : .45; // a galaxy whose middle is full of systems gets a faint one
     if (!heart) { clouds(); const N = 384; heart = sheet(N, N); const x2 = heart.getContext('2d'), im = x2.createImageData(N, N), a = im.data, d = dice(23); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const u = (x + .5) / N * 2 - 1, v = (y + .5) / N * 2 - 1, q = Math.hypot(u, v), i = (y * N + x) * 4; a[i + 3] = 255; if (q >= 1) continue; const t = Math.atan2(v, u) + 2.6 * Math.log(q + .06), arm = .5 + .5 * Math.cos(2 * t), fx = Math.min(D - 1, ((.5 + .5 * q * Math.cos(t)) * (D - 1)) | 0), fy = Math.min(D - 1, ((.5 + .5 * q * Math.sin(t)) * (D - 1)) | 0), f = fog[fy * D + fx];
-      const edge = soft(clamp((1 - q) * 1.7)), ball = Math.exp(-q * q / .012) * .62 + Math.exp(-q * q / .075) * .42, disc = Math.exp(-q / .42) * (.12 + .5 * arm * f + .22 * f) * .95, l = (1 - Math.exp(-(ball * 1.35 + disc) * 1.45)) * edge, h = clamp(q * 1.7), j = (d() - .5) * 1.4; a[i] = l * (255 - 62 * h) + j; a[i + 1] = l * (226 - 92 * h) + j; a[i + 2] = l * (178 - 60 * h) + j;
+      const edge = soft(clamp((1 - q) * 1.7)), ball = Math.exp(-q * q / .012) * .62 + Math.exp(-q * q / .075) * .42, disc = Math.exp(-q / .42) * (.12 + .5 * arm * f + .22 * f) * .95, l = (1 - Math.exp(-(ball * 1.35 + disc) * 1.45)) * edge, h = clamp(q * 1.7), j = (d() - .5) * 1.4 * clamp((1 - q) * 6); a[i] = l * (255 - 62 * h) + j; a[i + 1] = l * (226 - 92 * h) + j; a[i + 2] = l * (178 - 60 * h) + j;
     } x2.putImageData(im, 0, 0); }
     return { r: r * 1.04, dim };
   }
@@ -67,9 +67,10 @@ const Sky = (() => {
     ctx.restore();
   }
   // the same clouds as light and shade over what is drawn already: land keeps its colour and still looks like a part of space
+  // It fades to a grey that changes nothing towards the edge of its sheet, which would otherwise show in the sky of a wide window
   let grain = null;
   function shade(ctx, g) {
-    if (!grain) { clouds(); grain = sheet(D, D); const x = grain.getContext('2d'), im = x.createImageData(D, D), a = im.data; for (let i = 0; i < fog.length; i++) { a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 98 + 60 * fog[i]; a[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); }
+    if (!grain) { clouds(); grain = sheet(D, D); const x = grain.getContext('2d'), im = x.createImageData(D, D), a = im.data; for (let i = 0; i < fog.length; i++) { const q = Math.hypot((i % D) / D * 2 - 1, i / D / D * 2 - 1), end = soft(clamp((1 - q) * 2.4)); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 127.5 + (60 * fog[i] - 29.5) * end; a[i * 4 + 3] = 255; } x.putImageData(im, 0, 0); }
     const E = g.R * REACH; ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(grain, -E, -E, 2 * E, 2 * E); ctx.restore();
   }
   return { draw, shade };

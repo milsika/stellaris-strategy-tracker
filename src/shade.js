@@ -1,17 +1,18 @@
 // Other ways to colour the map: by standing with the player, by federation and vassal bloc, by fleet strength against ours,
 // and by the ideology that leads in each system (the countries go grey and render.js lays the ideologies' areas over them).
 // A two-sided scale (blue good or weak, red bad or strong) with grey in the middle; steps stay apart for colour-blind sight too.
+// The two scales of the Lively series have sand in the middle instead: there grey already stands for the empires that have no figure.
 const Shade = (() => {
   const MODES = { own: '나라마다 다른 색', apart: '이웃끼리 뚜렷한 색', rel: '우리와의 관계', bloc: '연방과 종속 관계', pow: '우리와 비교한 함대 전투력', ideo: '이념 영향권', tens: '행성 사회 긴장 (라이블리)', cred: '외교적 신용 (라이블리)' };
   const can = (s, k) => (k === 'tens' ? Liv.space(s) : k === 'cred' ? Liv.politics(s) : !!MODES[k]); // the last two only mean something in a save with these mods
-  const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#767061', r1: '#e2a06c', r2: '#e5432f' }, OFF = '#3b372d', PLAIN = '#625c4e';
+  const TONE = { me: '#f2e4a6', b2: '#2f78ee', b1: '#9cc0ea', mid: '#767061', r1: '#e2a06c', r2: '#e5432f' }, SAND = '#e9e2b0', OFF = '#3b372d', PLAIN = '#625c4e';
   const PACT = /^(non_aggression_pledge|commercial_pact|research_agreement|migration_access|embassy)$/, COLD = /^(is_rival|is_ideological_rival|hostile|closed_borders)$/;
   const memo = new WeakMap();
   const REL = { me: ['우리', TONE.me], ally: ['동맹, 같은 연방, 종속 관계', TONE.b2], pact: ['조약을 맺은 나라', TONE.b1], none: ['특별한 관계 없음', TONE.mid], cold: ['경쟁, 적대, 국경 폐쇄', TONE.r1], war: ['교전 중', TONE.r2] };
   const POW = [[.5, '우리의 절반 아래', TONE.b2], [.8, '우리보다 약함', TONE.b1], [1.25, '우리와 비슷함', TONE.mid], [2, '우리보다 강함', TONE.r1], [Infinity, '우리의 2배 이상', TONE.r2]];
 
   // mean unrest on the planets of an empire, a step finer than the mod's own bands, and standing in the community by the mod's own words
-  const UNREST = [[10, '10보다 낮음', TONE.b2], [20, '10 이상 (낮음)', TONE.b1], [40, '20 이상 (보통)', TONE.mid], [60, '40 이상 (높음)', TONE.r1], [Infinity, '60 이상 (심각)', TONE.r2]], CREDIT = [[-39, TONE.r2], [-14, TONE.r1], [15, TONE.mid], [40, TONE.b1], [Infinity, TONE.b2]];
+  const UNREST = [[10, '10보다 낮음', TONE.b2], [20, '10 이상 (낮음)', TONE.b1], [40, '20 이상 (보통)', SAND], [60, '40 이상 (높음)', TONE.r1], [Infinity, '60 이상 (심각)', TONE.r2]], CREDIT = [[-39, TONE.r2], [-14, TONE.r1], [15, SAND], [40, TONE.b1], [Infinity, TONE.b2]];
 
   function standing(s, id) { // one word for how a country stands towards the player
     const me = s.meta.player; if (id === me) return 'me'; if (Route.foes(s, me).has(id)) return 'war'; if (Route.friends(s, me).has(id)) return 'ally';

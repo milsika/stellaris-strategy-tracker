@@ -1,6 +1,7 @@
 // The settings window at the top right: language and motion, what to be told about, how to use the program, and what this version is.
 const Prefs = H => {
-  const { S, APP, $, esc, N, keep, names, dn, report } = H, WIN = !!(APP && APP.zoom); // WIN: the Windows program; the editions for Linux and macOS word a few things differently let at = 'set';
+  // WIN: the Windows program; the editions for Linux and macOS word a few things differently
+  const { S, APP, $, esc, N, keep, names, dn, report } = H, WIN = !!(APP && APP.zoom); let at = 'set';
   const TABS = { set: '설정', menu: '메뉴', alert: '알림', help: '사용법', about: '버전 정보' };
   const SPEED = { fast: ['빠르게', 700], mid: ['보통', 1200], slow: ['느리게', 2200] };
   const opt = (now, l) => l.map(([k, t]) => `<option value="${k}" ${String(now) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('');

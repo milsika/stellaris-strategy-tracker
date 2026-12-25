@@ -3,7 +3,7 @@ const Home = H => {
   const { S, APP, $, esc, dn, say, busy, addFiles, openCampaign, news, openNews, readNames } = H, WIN = !!APP.zoom; // WIN: the Windows program
   const st = { dirs: [], roots: [], sel: null, pick: new Set(), auto: true, notify: 'some', loading: '', ready: false, naming: false }; const el = $('home');
   const keyOf = f => `${f.path}|${f.mtime}|${f.size}`;
-  const recOf = f => S.index.find(e => (e.v || 1) >= 14 && (e.lang || 'ko') === LANG && Array.isArray(e.src) && e.src.includes(keyOf(f)));
+  const recOf = f => S.index.find(e => (e.v || 1) >= 15 && (e.lang || 'ko') === LANG && Array.isArray(e.src) && e.src.includes(keyOf(f)));
   const title = o => H.campName(o.fp || ((o.l || []).map(f => S.index.find(e => Array.isArray(e.src) && e.src.includes(keyOf(f)))).find(Boolean) || {}).fp, o.name); // the player's own name for the campaign, once it has a record
   const mb = v => (v / 1048576).toFixed(1) + 'MB'; const two = v => String(v).padStart(2, '0');
   const when = t => { const d = new Date(t), n = new Date(); const hm = `${two(d.getHours())}:${two(d.getMinutes())}`; const day = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return day === 0 ? `오늘 ${hm}` : day === 1 ? `어제 ${hm}` : `${d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}`; };

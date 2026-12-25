@@ -2,7 +2,7 @@
 const Creed = H => {
   const { S, cur, emp, esc, N, link, nm, dot, visible, V, signed } = H; const I = Ideo, P = People; S.cr = { v: 'sum', a: 'list', sort: 'p', so: 'n', ps: 'n', p: null, hit: null, all: false };
   const OLDI = '<p>이 기록은 1.8 이전에 만든 것이라 이념별 팝, 행성과 종족의 윤리관 같은 자세한 자료가 들어 있지 않습니다.</p><p class="mut">같은 세이브를 다시 불러오면 채워집니다.</p>';
-  const NONE = '<p class="mut">이 세이브에는 이념이 없습니다. 이념은 게임 4.6(Willpower 확장팩)부터 생깁니다.</p>';
+  const NONE = '<p class="mut">이 세이브에는 이념이 없습니다. 게임 4.6부터 Willpower 확장팩이 있으면 캠페인이 진행되면서 생깁니다.</p>';
   const pct = (n, t) => { const v = t ? n / t * 100 : 0; return v > 0 && v < 1 ? '1% 미만' : `${Math.round(v)}%`; }, hue = id => (id === null ? '#3a4357' : I.tone(S.snaps, id)), sq = id => `<span class="sw" style="background:${hue(id)}"></span>`;
   const chip = (s, id) => { const q = I.get(s, id); return `<span class="ic">${sq(id)}${q ? `<button class="link" data-cio="${id}">${esc(q.n)}</button>` : '알 수 없는 이념'}</span>`; }, plain = (s, id) => { const q = I.get(s, id); return q ? esc(q.n) : '알 수 없는 이념'; };
   const hid = c => !!(c && c.lvl && typeof Intel !== 'undefined' && !Intel.sees(c, 'all')), UNK = '<span class="mut">알 수 없음</span>', change = v => (v ? ` <span class="sm">${signed(v)}</span>` : '');

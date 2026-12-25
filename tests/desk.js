@@ -37,7 +37,7 @@ const viaPuppeteer = async () => {
       const p = await b.newPage(), P = { errs: [], raw: p }; let heard = null, answer = null;
       p.on('console', m => { if (m.type() === 'error') P.errs.push(m.text()); }); p.on('pageerror', e => P.errs.push('E ' + e.message));
       p.on('dialog', async d => { const text = d.message(); if (answer === null) await d.dismiss(); else await d.accept(answer); if (heard) heard(text); });
-      Object.assign(P, { ev: js => p.evaluate(js), shot: n => p.screenshot({ path: `${SHOTS}/${n}.png` }), goto: u => p.goto(u, { waitUntil: 'load' }), reload: () => p.reload({ waitUntil: 'load' }), close: () => p.close({ runBeforeUnload: true }), dialog: a => { answer = a; return new Promise(r => { heard = r; }); } });
+      Object.assign(P, { ev: js => p.evaluate(js), shot: async n => { await p.bringToFront(); await p.screenshot({ path: `${SHOTS}/${n}.png` }); }, goto: u => p.goto(u, { waitUntil: 'load' }), reload: () => p.reload({ waitUntil: 'load' }), close: () => p.close({ runBeforeUnload: true }), dialog: a => { answer = a; return new Promise(r => { heard = r; }); } });
       if (url) await P.goto(url); return P;
     },
   };

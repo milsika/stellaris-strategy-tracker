@@ -211,5 +211,5 @@ html.lat .pwr th,html.lat .pwr th button{white-space:normal;vertical-align:botto
 .prh{margin:12px 0 0;font-size:16px}.prh .dia,.prl .dia,.prb .dia{display:inline-block;margin-right:7px;vertical-align:1px}.prb td:first-child{padding-right:12px;white-space:normal;word-break:keep-all}.prb td.w{width:36%}html.lat .prb td.w{width:22%;min-width:84px}
 tr.gap td{padding-top:12px;border-bottom:0}.storm{color:#ffb98f}#card .storm .sw{vertical-align:-1px}
 .evs.tl li{grid-template-columns:var(--evd,96px) 1fr}html.lat .evs.tl li{grid-template-columns:var(--evd,124px) 1fr}
-.st.wpn td:first-child{width:auto;white-space:normal}html.lat dl.fit{grid-template-columns:fit-content(170px) 1fr}@container pane (max-width:639px){html.lat #pane .tight.few td:first-child{max-width:190px}}
+.st.wpn td:first-child{width:auto;white-space:normal}html.lat dl.fit{grid-template-columns:fit-content(170px) 1fr}@container pane (max-width:639px){#pane .tight.few td:first-child{max-width:170px}html.lat #pane .tight.few td:first-child{max-width:190px}}
 html.lat .rft td:first-child{min-width:92px}

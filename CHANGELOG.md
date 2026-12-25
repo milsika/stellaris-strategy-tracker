@@ -2,11 +2,10 @@
 
 ## 1.11.0
 
-- Support for the mods of the Lively series. A new page "Lively" appears when a save was played with Lively Space or Lively Politics and reads what those mods leave in it:
+- Support for the mods of the Lively series. A new page "Lively" appears when a mod of the series left something in the save, and shows it:
   - Lively Space: the government of every colony with its make-up and ruling ethic, cooperation with the center, social tension and secession pressure; the civilian economy with its tier, output, consumption, funds, trade ports, customs and industrial parks; garrison fleets, orbital platforms, reserves, civilian stations and billboards. Clicking a planet shows all of it on one page.
-  - Lively Politics (not released yet): the Galactic Games, common works, exposition, expeditions and mediation of the community, and the standing, diplomatic credit, medals and team skill of every empire.
   - "All empires compared" puts the same figures side by side, and "Policies" lists what every empire chose for the policies the series adds.
-  - Two more map colorings (social tension on planets, diplomatic credit), a prompt topic and two sheets in the Excel workbook. The mods of the series that leave no values in a save (Lively AI Improvements, Lively Milky Way, Lively Royal UI, Lively Royal Map UI) are named when the save lists them.
+  - A map coloring by social tension on planets, a prompt topic and a sheet in the Excel workbook. The mods of the series that leave no values in a save (Lively AI Improvements, Lively Milky Way, Lively Royal UI, Lively Royal Map UI) are named when the save lists them.
 - The Community page has two new views. "Resolutions and effects" puts into words what every resolution in force and every proposal changes, with the sum of all resolutions in force. "Votes by empire" shows who is for and against which proposal, and how the past votes went. The effects are read from the rule files of the installed game and mods, so resolutions of mods are covered and none of the game's texts are inside the program.
 - Policies, edicts, ascension perks, traditions and civics show their effects when you point at the name. With the prompt length "Detailed" the effects of your own go into the prompt.
 - Pre-FTL civilizations under "NPC" show their age, the way to the next one, their awareness, the owner of their system and the empires that observe them. They have a sheet of their own in the Excel workbook.

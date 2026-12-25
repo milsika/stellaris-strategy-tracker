@@ -79,9 +79,9 @@ const Watch = (() => {
     const thin = fl.filter(f => f.want > f.ships); if (thin.length) add(0, 'mil', `편제보다 함선이 모자란 함대: ${list(thin.sort((a, b) => b.want - b.ships - a.want + a.ships).map(f => `${one(f)} ${f.want - f.ships}척`), 5, '개')}`);
     // work left waiting: nobody has been sent, or nothing has been chosen
     const td = me.td || {}, miss = (k, to, t) => { if (!(w.miss && w.miss[k] === false)) E.push({ lv: 0, to, t, miss: k }); }, at = i => (i === null || i === undefined ? '' : ` ${ss(i)}`);
-    if (td.an) miss('an', 'tech', `조사하지 않은 이상 현상 ${td.an.length}곳: ${list(td.an.map(([y, n, k]) => `${n}${k ? `(${k})` : ''}${at(y)}`), 5)}`);
+    if (td.an) miss('an', 'tech', `조사하지 않은 이상 현상 ${td.an.length}곳: ${list(td.an.map(([y, n, k]) => `${n}${k ? Lang.aside(k) : ''}${at(y)}`), 5)}`);
     if (td.sp) miss('sp', 'tech', `시작하지 않은 특수 과제 ${td.sp.length}건: ${list(td.sp.map(([y, n, d]) => `${n || '이름 없는 과제'}${at(y)}${d ? `(기한 ${d}일)` : ''}`), 5, '건')}`);
-    if (td.dig) miss('dig', 'tech', `발굴을 기다리는 유적지 ${td.dig.length}곳: ${list(td.dig.map(([y, n, ch, far]) => { const note = [ch ? `${ch}장까지 마침` : '', far ? '주인 없는 성계' : ''].filter(Boolean).join(', '); return `${n}${at(y)}${note ? `(${note})` : ''}`; }), 5)}`);
+    if (td.dig) miss('dig', 'tech', `발굴을 기다리는 유적지 ${td.dig.length}곳: ${list(td.dig.map(([y, n, ch, far]) => { const note = [ch ? `${ch}장까지 마침` : '', far ? '주인 없는 성계' : ''].filter(Boolean).join(', '); return `${n}${at(y)}${note ? Lang.aside(note) : ''}`; }), 5)}`);
     if (td.rift) miss('rift', 'tech', `탐사를 기다리는 아스트랄 균열 ${td.rift.length}곳:${list(td.rift.map(([y]) => at(y)), 5)}`);
     if (td.fc) miss('fc', 'dip', `담당자가 없는 첫 접촉 ${td.fc.length}건: ${list(td.fc.map(([y, n]) => `${n}${at(y)}`), 5, '건')}`);
     if (td.sci) miss('ship', 'tech', `할 일이 없는 과학선 ${td.sci.length}척: ${list(td.sci.map(([n, y, bare]) => `${n}${at(y)}${bare ? '(과학자 없음)' : ''}`), 5, '척')}`);

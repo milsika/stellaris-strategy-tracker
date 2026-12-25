@@ -54,7 +54,8 @@ const Lively = (H, T) => {
 
   // ---------- all empires
   const MEAN = new Set(['coop', 'tens', 'align']); // a nought is a figure here; elsewhere it only says that there are none, and stays blank
-  function grid(s, g, cols, first, note) { // cols: [key, name, figure, how to write it, extra class]
+  const grid = (...a) => `<div class="lvg">${rows(...a)}</div>`;
+  function rows(s, g, cols, first, note) { // cols: [key, name, figure, how to write it, extra class]
     const M = seen(s).filter(c => L.of(s, c.id).n), now = col(g, first), use = cols.filter(q => M.some(c => q[2](L.of(s, c.id)))), f = (use.find(q => q[0] === now) || use[0] || cols[0])[2], v = (q, c) => { const x = q[2](L.of(s, c.id)); return x === null || isNaN(x) ? 0 : x; }; if (!M.length) return `<p class="mut">견줄 나라가 없습니다.</p>${shut(s)}`;
     return `<table class="tight fk ht"><thead><tr><th>나라</th>${use.map(q => th(g, q[0], q[1], now, 'w2' + (q[4] || ''))).join('')}</tr></thead><tbody>${M.sort((a, b) => (f(L.of(s, b.id)) || 0) - (f(L.of(s, a.id)) || 0)).map(c => `${head(c)}${use.map(q => (MEAN.has(q[0]) && q[2](L.of(s, c.id)) === 0 ? `<td class="h${q[4] || ''}">0</td>` : heat(v(q, c), Math.max(...M.map(x => v(q, x))), q[3](v(q, c)), q[4]))).join('')}</tr>`).join('')}</tbody></table>${shut(s)}<p class="sm mut">색이 짙을수록 그 열에서 값이 큰 나라입니다. 열 이름을 누르면 다시 정렬하고, 나라를 누르면 그 나라로 들어갑니다.${note || ''}</p>`;
   }
@@ -87,7 +88,7 @@ const Lively = (H, T) => {
   function html() {
     const s = cur(); if (!has(s)) return `<h3>라이블리 시리즈</h3><p>이 기록에는 라이블리 시리즈 모드의 내용이 없습니다.</p><p class="mut">라이블리 스페이스나 라이블리 폴리틱스를 켜고 한 게임의 세이브를 넣으면 행성 정부, 민간 경제, 외교적 신용 같은 내용이 여기에 나옵니다. 1.11 이전에 만든 기록은 같은 세이브를 다시 불러오면 채워집니다.</p>`;
     const v = view(s), c = s.countries[S.focus] || s.countries[s.meta.player], k = !solo(v) && S.lv.p !== null && (s.colonies || []).find(q => q.id === S.lv.p && q.lv), seg = H.seg('lvv', v, views(s), '라이블리 화면'); if (k) return one(s, k); const all = S.view1 === 'all';
-    if (v === 'mods') return seg + mods(s); if (v === 'pol') return seg + pol(s); const top = H.oneAll() + seg; if (v === 'law') return top + law(s, all ? null : c); if (all) return top + { gov: govAll, eco: ecoAll, def: defAll }[v](s); return top + { gov, eco, def }[v](s, c);
+    if (v === 'mods') return seg + mods(s); if (v === 'pol') return seg + pol(s); const top = `${H.oneAll()}<div class="row" style="margin:12px 0 4px">${seg}</div>`; if (v === 'law') return top + law(s, all ? null : c); if (all) return top + { gov: govAll, eco: ecoAll, def: defAll }[v](s); return top + { gov, eco, def }[v](s, c);
   }
   function click(q) {
     let t; if ((t = q('[data-lvgo]'))) { const k = (cur().colonies || []).find(x => x.id === +t.dataset.lvgo); if (k) { if (solo(S.lv.v)) S.lv.v = 'gov'; S.lv.p = k.id; H.tab('lv'); } return true; } if ((t = q('[data-lvv]'))) { S.lv.v = t.dataset.lvv; S.lv.p = null; H.who(); H.pane(); return true; } if ((t = q('[data-lvp]'))) { S.lv.p = t.dataset.lvp === '' ? null : +t.dataset.lvp; H.pane(); H.top(); return true; } if ((t = q('[data-lvs]'))) { const [g, k] = t.dataset.lvs.split('|'); S.lv.s[g] = k; H.pane(); return true; } if ((t = q('[data-lvall]'))) { S.lv.all = !!t.dataset.lvall; H.pane(); return true; }

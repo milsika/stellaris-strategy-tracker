@@ -56,10 +56,14 @@ The `README.txt` inside the Linux and macOS downloads has the details, in Englis
 - **Every empire in detail**: economy and budget, planets and sectors, population and rights, leaders with their history, research, construction, military, diplomacy and federations.
 - **The Galactic Community**: what every resolution in force and every proposal does, in words, the sum of all resolutions in force, and who votes for and against what. Policies, edicts, ascension perks, traditions and civics show their effects when you point at them.
 - **The Lively series of mods**: for saves played with [Lively Space](https://steamcommunity.com/sharedfiles/filedetails/?id=3854726731), the governments, social tension and civilian economy of the planets, garrison fleets, reserves and policies, each compared across all empires.
+- **Threats**: the crises of the mid and end game and awakened empires, with their size and trend, the way to your borders, your strength beside theirs, what each empire lost and which weapons work against them. Before one appears, how ready you are.
+- **Cosmic storms**: the area, path and effects of every storm, when it reaches and leaves your systems, and the same on the map.
+- **Space fauna and drones**: Tiyanki, amoebas, crystalline entities, voidworms, cutholoids, void clouds, ancient mining drones and others, with the strength and place of every group.
+- **Exploration and relics**: archaeological sites, astral rifts, event chains and special projects under way, and the relics of every empire with their effects.
 - **Pre-FTL civilizations**: their age, how far they are from the next one, their awareness and who observes them.
 - **Ideologies and society** (game version 4.6): the strength and momentum of each empire's official ideology, the pops that follow every ideology, ideologies and ethics by planet and by species, and a map of ideological reach. Pops by citizenship and by stratum, factions, policies and traditions, each with a comparison across all empires.
 - **Wars and routes**: both sides of every war with war goals, exhaustion and battles, where battles pile up, and an estimate of the way to an enemy capital with the starbases and inhibitors on it.
-- **History**: a chronicle of what happened year by year, changes between two records, and trends of any figure over the campaign.
+- **History**: a chronicle of what happened year by year, the game's own timeline of every empire, changes between two records, and trends of any figure over the campaign.
 - **Market**: prices on the galactic market and what is offered on the slave market, record by record.
 - **Prompts for an AI assistant**: pick a question, the topics and the empires to include, and copy a text that describes the situation. An option limits it to what your own intel in the game would show.
 - **Export**: JPG and GIF of the map, a one-page briefing, an Excel workbook and the map data as JSON.

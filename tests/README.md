@@ -21,6 +21,8 @@ Environment variables of the harness: `UI` is the language of the stand-in Windo
 
 `lively.js` is one more of that kind: `node tests/lively.js` reads a made-up save with planet governments of Lively Space, standings of Lively Politics and a civilization in the bronze age, and checks what is made of them.
 
+`perils.js` does the same for a crisis, a cosmic storm on its way, creatures of space, an excavation, astral rifts, relics and the game's timeline: `node tests/perils.js`.
+
 The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes the stand-in Windows speak that language.
 
 ## The Linux and macOS editions

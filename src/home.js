@@ -7,7 +7,7 @@ const Home = H => {
   const title = o => H.campName(o.fp || ((o.l || []).map(f => S.index.find(e => Array.isArray(e.src) && e.src.includes(keyOf(f)))).find(Boolean) || {}).fp, o.name); // the player's own name for the campaign, once it has a record
   const mb = v => (v / 1048576).toFixed(1) + 'MB'; const two = v => String(v).padStart(2, '0');
   const when = t => { const d = new Date(t), n = new Date(); const hm = `${two(d.getHours())}:${two(d.getMinutes())}`; const day = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return day === 0 ? `오늘 ${hm}` : day === 1 ? `어제 ${hm}` : `${d.getFullYear() === n.getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}`; };
-  const color = m => { const c = m && m.colors && S.colors ? m.colors.map(k => S.colors[k]).find(Boolean) : null; return c ? `rgb(${c.slice(0, 3).map(x => Math.round(x)).join(',')})` : '#7d879d'; };
+  const color = m => { const c = m && m.colors && S.colors ? m.colors.map(k => S.colors[k]).find(Boolean) : null; return c ? `rgb(${c.slice(0, 3).map(x => Math.round(x)).join(',')})` : '#8a8473'; };
 
   function take(r) { // group the flat file list by campaign folder, newest first
     st.roots = r.roots; st.auto = r.auto; st.notify = r.notify || 'some'; st.ready = true; const g = new Map(); for (const f of r.files) { const o = g.get(f.dir) || { id: f.dir, l: [] }; o.l.push(f); g.set(f.dir, o); }

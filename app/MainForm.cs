@@ -3,7 +3,7 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 using Microsoft.Web.WebView2.Core; using Microsoft.Web.WebView2.WinForms;
 
 sealed class MainForm : Form, IShell {
-    const string Domain = "stellaris-strategy-tracker.example", Home = "https://" + Domain + "/"; static readonly Color Back = Color.FromArgb(15, 23, 41);
+    const string Domain = "stellaris-strategy-tracker.example", Home = "https://" + Domain + "/"; static readonly Color Back = Color.FromArgb(16, 15, 13);
     // no background traffic, and full speed while the game covers this window: records must keep up with autosaves
     const string Flags = "--disable-background-networking --disable-component-update --no-proxy-server --host-resolver-rules=\"MAP * ~NOTFOUND\" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion,IntensiveWakeUpThrottling";
     readonly Env env; readonly Settings set; readonly string web; readonly Check check; readonly byte[] page; Host host; WebView2 view; CoreWebView2Environment core; NotifyIcon tray; bool noticeIsTest, full; Rectangle normal; FormWindowState state;

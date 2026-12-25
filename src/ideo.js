@@ -82,7 +82,7 @@ const Ideo = (() => {
   const AXES = ['militarist', 'pacifist', 'xenophobe', 'xenophile', 'authoritarian', 'egalitarian', 'spiritualist', 'materialist'];
   function ethics(s, used) { const k = (s.ideo && s.ideo.ek) || [], at = i => { const j = AXES.indexOf(String(k[i]).replace(/^ethic_/, '')); return j < 0 ? 99 : j; }; return [...used].sort((a, b) => at(a) - at(b) || a - b); }
   // an ideology keeps its colour through every record of a campaign: the first six that appear get a hue each, the rest share a grey
-  const HUE = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23'], REST = '#7d879d', hues = new WeakMap();
+  const HUE = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23'], REST = '#8a8473', hues = new WeakMap();
   function tones(snaps) { let m = hues.get(snaps); if (m && m.n === snaps.length) return m.m; const seen = new Map(); snaps.forEach((s, i) => { for (const q of list(s)) if (!seen.has(q.id)) seen.set(q.id, [q.by.length || q.cust !== null ? 0 : 1, i, q.id]); }); const order = [...seen.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]); m = new Map(order.map((q, i) => [q[2], HUE[i] || REST])); hues.set(snaps, { n: snaps.length, m }); return m; }
   const tone = (snaps, id) => tones(snaps).get(id) || REST;
 

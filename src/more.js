@@ -79,7 +79,7 @@ const More = H => {
   S.duel = { a: null, b: null, allies: true };
   function duelPair() { const s = cur(), o = S.duel; const l = H.majors(s, true); if (o.a === null || !l.some(c => c.id === o.a)) o.a = s.meta.player !== null && emp(s.meta.player) ? s.meta.player : l[0] && l[0].id; if (o.b === null || o.b === o.a || !l.some(c => c.id === o.b)) { const foe = Route.foes(s, o.a), near = Prompt.borders(s, o.a); const q = l.filter(c => c.id !== o.a).sort((x, y) => foe.has(y.id) - foe.has(x.id) || near.has(y.id) - near.has(x.id) || y.mil - x.mil)[0]; o.b = q ? q.id : null; } return o; }
   // which weapons do well against the other side's shields, armor and hull
-  const LAYER = ['보호막', '장갑', '선체'], WASH = ['#79a8e6', '#d9b36c', '#8f9bb3'];
+  const LAYER = ['보호막', '장갑', '선체'], WASH = ['#79a8e6', '#d9b36c', '#a39b88'];
   function clash(s, Q) {
     if ((s.v || 1) < 5) return '<h3>무기와 방어의 상성</h3><p class="mut">이 기록은 0.6 이전에 만든 요약이라 무기 자료가 들어 있지 않습니다. 같은 세이브를 다시 읽으면 채워집니다.</p>'; if (!Q.wa && !Q.wb) return '';
     const pct = v => `${Math.round(v * 100)}%`, eff = v => (v >= 1.95 ? `${v.toFixed(1)}배` : `${v >= 1 ? '+' : ''}${Math.round((v - 1) * 100)}%`), cls = v => (v > 1.05 ? 'pos' : v < .95 ? 'neg' : 'mut');

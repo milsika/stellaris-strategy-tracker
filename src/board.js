@@ -45,7 +45,7 @@ const Board = H => {
   }
   function html() { const s = cur(), c = emp(S.focus); if (!c) return ''; const ok = met(s); return todo(s, ok) + stage(s) + H.own().board() + money(s, c) + border(s, c, ok) + war(s, c, ok) + vote(s, c) + since(s) + H.own().invite(); }
   // where the work left waiting is, for the map: [system, colour, how many]
-  const HUE = { an: '#7fd4ff', sp: '#c8a6ff', dig: '#ffc46b', rift: '#ff8fd0', fc: '#9be28a', ship: '#e6ecf7', un: '#8a93a8' };
+  const HUE = { an: '#7fd4ff', sp: '#c8a6ff', dig: '#ffc46b', rift: '#ff8fd0', fc: '#9be28a', ship: '#e6ecf7', un: '#988f7c' };
   function spots() { const s = cur(), c = s && emp(S.focus); if (!c || !S.bd.map) return null; const w = S.alert, on = k => !(w.miss && w.miss[k] === false), m = new Map(), put = (y, k) => { if (y === null || y === undefined) return; const e = m.get(y); if (e) e[1]++; else m.set(y, [k, 1]); }, td = c.td || {};
     for (const [k, i] of [['an', 0], ['sp', 0], ['dig', 0], ['rift', 0], ['fc', 0]]) if (on(k)) for (const q of td[k] || []) put(q[i], k); if (on('ship')) for (const q of [...(td.sci || []), ...(td.con || [])]) put(q[1], 'ship'); if (on('un')) for (const y of s.systems.filter(y => y.o === c.id && y.un && y.occ === undefined).sort((a, b) => b.unn - a.unn).slice(0, 15)) if (!m.has(y.id)) m.set(y.id, ['un', y.unn]); // only the fullest, or the map drowns in marks
     return [...m].map(([y, [k, n]]) => [y, HUE[k], n]); }

@@ -14,3 +14,4 @@ setup/lang.nsh
 # pictures the tests leave in the folder they are started from
 /*.png
 /*.jpg
+*.pem

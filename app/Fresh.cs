@@ -7,7 +7,7 @@ sealed class Fresh : IDisposable {
 #if TRIAL // for the tests: a release of their own on this computer, signed with a key of their own. Never set for a release
     static readonly string Site = Environment.GetEnvironmentVariable("TRIAL_SITE") ?? "http://127.0.0.1:9/", Key = Environment.GetEnvironmentVariable("TRIAL_KEY") ?? ""; const int First = 1500, Stall = 2500;
 #else
-    const string Site = "https://github.com/milsika/stellaris-strategy-tracker/releases/", Key = ""; const int First = 4000, Stall = 45000;
+    const string Site = "https://github.com/milsika/stellaris-strategy-tracker/releases/", Key = "pdeIPWsWkBA4+oX1n8Ku6PcyDgrUTYZCNXCCcju6IDn+eY3QGHMViKH0Y0/6RJ4sPRSCuJPBIt4H+OHGNHzdX7mE2GyPHCIuTchrD291aw0R7qyZ7p1E2kUBAokZvlav6ajk84+Trrf/9cfWsNGy5h8E5G5R8NT6v3aFA9GJOJBIezUJWY9xixj4sCVtnGaQgrmiikZt5XW3qGoShlyc0mkOxv5my2dnCOmi0vmdy1xzay9kEu726nzxGa3xUAY+S5PwnuojfPyo8/Umsn2XptBFP4nDNgJ+Fidw4UCW8M8h5F4Yjkld+To98BpzSTcJ50ocGcXO0IdhHqmsYgi0poQJIWbI/iX9wppWD+8js23y327DpSJ/NlPxMbcQKLzOtnkZ5QUdgDShPwcjVak6XbfRYNGEfnhYCRZA1iBUZoMnOUaVlK3Qfah5+kLjOriJxXFwUkxV9ciIV36F3bFrBnfADbDEBi3VIwUaPrcj7/ZM4Y1AKOwjQkjK3vHSTtKj.AQAB"; const int First = 4000, Stall = 45000;
 #endif
     const int Again = 12 * 3600000; const long Most = 300L << 20; // ms between two looks while the program stays open (First: until the first one, Stall: without a byte while fetching); the largest file that is fetched at all
     sealed class Bad : Exception { public Bad(string kind) : base(kind) { } } // net, sign, file, disk, start

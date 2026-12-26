@@ -8,6 +8,7 @@
 - This is the only thing the program uses the internet for. It sends nothing about you or your saves. Until now it never connected at all.
 - The setup for Windows can be run over a program that is still open when the program itself asks for it: it waits for the window to close, keeps shortcuts you removed away, and starts the program again.
 - Fixed: in German, French, Portuguese and Russian the buttons at the top ran out of a narrow window. The line now makes room step by step: the title goes first, then the spaces and letters get smaller.
+- Fixed on Windows: text and maps were blurred on a display with a scale above 100%, because a line in the settings file of the program kept Windows from reading the whole file.
 
 ## 1.12.0
 

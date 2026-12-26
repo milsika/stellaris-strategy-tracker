@@ -5,6 +5,7 @@ const Fresh = H => {
     net: '깃허브에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.', sign: '새 판의 서명을 확인하지 못해 설치하지 않았습니다. 내려받기 페이지에서 직접 확인해 주세요.', file: '받은 파일이 배포한 파일과 달라 지웠습니다. 다시 해 주세요.',
     disk: '받은 파일을 저장하지 못했습니다. 디스크에 빈 자리가 있는지 확인해 주세요.', start: '새 판을 설치하지 못했습니다. 보안 프로그램이 막았을 수 있습니다. 내려받기 페이지에서 파일을 받아 직접 설치해 주세요.',
   };
+  const wrong = () => (WHY[st.error] || WHY.net) + (st.why ? ` <span class="mut">(${esc(st.why)})</span>` : ''); // with what the system said, for a report
   const cmp = (a, b) => a.localeCompare(b, 'en', { numeric: true }), mb = v => (v / 1048576).toFixed(1), part = () => (st.size ? Math.min(100, Math.floor(st.got / st.size * 100)) : 0);
   const news = () => { const n = st.notes || {}, l = n[LANG] || n.en || n.ko || []; return l.filter(([v]) => cmp(v, st.now) > 0); };
   // ---------- the button at the top
@@ -22,7 +23,7 @@ const Fresh = H => {
   function now() {
     if (st.step === 'get') return `<div class="nwb" role="progressbar" aria-valuenow="${part()}" aria-valuemin="0" aria-valuemax="100"><i style="width:${part()}%"></i></div><p class="sm">새 판을 받고 있습니다. ${mb(st.got)}MB / ${mb(st.size)}MB</p>`;
     if (going || st.step === 'ready' || st.step === 'start') return '<p class="sm">설치하고 있습니다. 프로그램이 닫혔다가 새 판으로 다시 열립니다.</p>';
-    if (st.error) return `<p class="sm neg">${WHY[st.error] || WHY.net}</p>`; if (st.failed === st.version) return '<p class="sm neg">지난번에 이 판의 설치를 마치지 못했습니다. 다시 해도 안 되면 내려받기 페이지에서 파일을 받아 직접 설치해 주세요.</p>';
+    if (st.error) return `<p class="sm neg">${wrong()}</p>`; if (st.failed === st.version) return '<p class="sm neg">지난번에 이 판의 설치를 마치지 못했습니다. 다시 해도 안 되면 내려받기 페이지에서 파일을 받아 직접 설치해 주세요.</p>';
     return st.can ? '<p class="sm mut">기록과 메모, 설정은 그대로 이어집니다. 프로그램이 잠깐 닫혔다가 새 판으로 다시 열립니다.</p>' : '<p class="sm mut">여기서는 프로그램이 스스로 새 판으로 바뀌지 못합니다. 내려받기 페이지에서 새 판을 받아 지금 것과 바꿔 주세요. 기록과 메모, 설정은 그대로 이어집니다.</p>';
   }
   let drawn = '';
@@ -37,7 +38,7 @@ const Fresh = H => {
     going = false; got(st); if (st.error && !mine) say(WHY[st.error] || WHY.net, 8000);
   }
   // ---------- the lines in the settings
-  const line = () => (!st || st.step === 'look' ? '확인하고 있습니다.' : st.version ? `새 판이 나왔습니다: ${esc(st.version)}` : st.error ? WHY[st.error] || WHY.net : st.looked ? `지금 쓰는 판이 가장 새 판입니다. <span class="mut">(${new Date(st.looked).toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit' })} 확인)</span>` : '아직 확인하지 않았습니다.');
+  const line = () => (!st || st.step === 'look' ? '확인하고 있습니다.' : st.version ? `새 판이 나왔습니다: ${esc(st.version)}` : st.error ? wrong() : st.looked ? `지금 쓰는 판이 가장 새 판입니다. <span class="mut">(${new Date(st.looked).toLocaleTimeString(document.documentElement.lang, { hour: '2-digit', minute: '2-digit' })} 확인)</span>` : '아직 확인하지 않았습니다.');
   const row = () => (on && st ? `<div class="pf nwr"><label id="nwL">새 판</label><div><p id="nwS" role="status">${line()}</p><div class="row" role="group" aria-labelledby="nwL"><button id="nwLook">지금 확인</button><button id="nwShow" ${st.version ? '' : 'hidden'}>새 판 보기</button></div><label class="ck"><input type="checkbox" id="nwAuto" ${st.auto ? 'checked' : ''}> 프로그램을 켤 때 새 판이 나왔는지 확인하기</label><p class="sm mut">켜 둔 동안에는 12시간마다 다시 확인합니다.</p></div></div>` : '');
   function rowOn() { if (!$('nwL')) return; $('nwLook').onclick = () => APP.update('look').then(got); $('nwShow').onclick = () => paint(true); $('nwAuto').onchange = e => APP.update('auto', e.target.checked).then(got); }
   // ---------- what the program says

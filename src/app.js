@@ -520,6 +520,8 @@
   const side = r => { if (r) document.body.style.setProperty('--side', `clamp(420px, ${(r * 100).toFixed(2)}vw, 100vw - 380px)`); else document.body.style.removeProperty('--side'); };
   const split = $('split'), aside = split.parentNode, saveSet = () => { if (dbOk) DB.set('set', S.set).catch(() => {}); }; let grip = null;
   const widen = w => { S.set.side = Math.max(.15, Math.min(.85, w / innerWidth)); side(S.set.side); };
+  // The line at the top holds more in some languages than a narrow window has room for: first the title goes, then the spaces shrink, then the letters.
+  const top = document.querySelector('header'), room = () => { top.classList.remove('t1', 't2', 't3'); for (const c of ['t1', 't2', 't3']) { if ($('btnSet').getBoundingClientRect().right <= top.clientWidth - 14) return; top.classList.add(c); } };
   // The map can be put away so that the panel has the whole window; the choice is kept. Without a campaign there is nothing to put away.
   // N does the opposite: the panel is put away and the map has the window. Only one of the two can be away.
   let seen = box(); const refit = () => { const b = box(), s = cur(); if (!b.w || !b.h) return; if (S.view && s && seen.w && seen.h) S.view.k *= Render.fitView(s, b).k / Render.fitView(s, seen).k; seen = b; draw(); };
@@ -536,6 +538,7 @@
   split.addEventListener('keydown', e => { if (S.set.shut) { if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); flip(); } return; } if (S.set.solo) { if (['Enter', ' ', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); lone(); } return; } const d = { ArrowLeft: 24, ArrowRight: -24 }[e.key]; if (!d) return; e.preventDefault(); widen(aside.offsetWidth + d); saveSet(); });
   // M opens and closes the map, N the panel (by their place on the keyboard, so they work while typing Korean); with either away the arrow keys still move through time
   addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || e.repeat && (e.code === 'KeyM' || e.code === 'KeyN') || !cur() || $('dlg').open || !$('home').hidden || e.target.closest('textarea,input:not([type=checkbox]):not([type=radio])')) return; if (e.code === 'KeyM') { e.preventDefault(); flip(); } else if (e.code === 'KeyN' && !e.shiftKey) { e.preventDefault(); lone(); } else if ((S.set.shut || S.set.solo) && !e.defaultPrevented && !e.shiftKey && !e.target.closest('select,#split') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); go(S.i + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+  new ResizeObserver(room).observe(top); new MutationObserver(room).observe(top, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); document.fonts.ready.then(room);
   new ResizeObserver(() => { refit(); if (S.tab === 'trend') chart(); if (S.tab === 'eco') mini(); if (S.tab === 'mkt') BZ.paint(); if (S.tab === 'folk') FK.paint(); if (S.tab === 'peril') PR.paint(); if (S.tab === 'note') OW.paint(); }).observe($('map')); new ResizeObserver(() => { fit($('pane')); if (S.set.shut && S.tab === 'trend') chart(); if (S.set.shut && S.tab === 'mkt') BZ.paint(); if (S.set.shut && S.tab === 'folk') FK.paint(); if (S.set.shut && S.tab === 'peril') PR.paint(); if (S.set.shut && S.tab === 'note') OW.paint(); }).observe($('pane'));
 
   // ---------- begin

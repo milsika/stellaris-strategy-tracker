@@ -28,8 +28,14 @@ START
 
 HOW IT WORKS HERE
   The app has no window and no Dock icon. It opens a page in your web browser
-  and answers that page from this Mac only (address 127.0.0.1). It never
-  connects to the internet. Closing the browser tab stops the app.
+  and answers that page from this Mac only (address 127.0.0.1). Closing the
+  browser tab stops the app.
+
+NEW VERSIONS
+  At the start the app asks its page on GitHub whether there is a new version.
+  If there is one, a button shows what has changed and opens the download page.
+  That is the only thing it uses the internet for. Nothing about you or your
+  saves is sent, and the check can be turned off in the settings.
 
 GOOD TO KNOW
   - Saves are looked for in ~/Documents/Paradox Interactive/Stellaris and in
@@ -78,8 +84,13 @@ License: MIT. See LICENSE.txt and THIRD-PARTY-NOTICES.txt.
 
 여기서는 이렇게 움직입니다
   앱에 창과 Dock 아이콘이 없습니다. 웹 브라우저에 화면을 열고, 그 화면의 요청에
-  이 맥 안에서만(주소 127.0.0.1) 답합니다. 인터넷에는 접속하지 않습니다.
-  브라우저의 탭을 닫으면 앱도 꺼집니다.
+  이 맥 안에서만(주소 127.0.0.1) 답합니다. 브라우저의 탭을 닫으면 앱도 꺼집니다.
+
+새 판
+  켤 때 깃허브의 이 프로그램 페이지에 새 판이 있는지 묻습니다. 있으면 바뀐 점과
+  함께 단추가 나오고, 누르면 내려받기 페이지가 열립니다. 인터넷은 이 일에만
+  씁니다. 세이브 내용이나 개인 정보는 보내지 않으며, 확인은 환경 설정에서 끌 수
+  있습니다.
 
 알아 둘 점
   - 세이브는 ~/Documents/Paradox Interactive/Stellaris 와 스팀 클라우드 폴더에서

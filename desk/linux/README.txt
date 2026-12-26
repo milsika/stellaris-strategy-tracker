@@ -7,8 +7,15 @@ saves and never changes them. Not affiliated with Paradox Interactive.
 
 HOW IT WORKS HERE
   The program has no window of its own. It opens a page in your web browser
-  and answers that page from this computer only (address 127.0.0.1). It never
-  connects to the internet. Closing the browser tab stops the program.
+  and answers that page from this computer only (address 127.0.0.1). Closing
+  the browser tab stops the program.
+
+NEW VERSIONS
+  At the start the program asks its page on GitHub whether there is a new
+  version. If there is one, a button shows what has changed; press it and the
+  new version is downloaded, checked and started in place of this one. That is
+  the only thing it uses the internet for. Nothing about you or your saves is
+  sent, and the check can be turned off in the settings.
 
 START
   Without installing:   ./StellarisStrategyTracker
@@ -50,8 +57,14 @@ License: MIT. See LICENSE.txt and THIRD-PARTY-NOTICES.txt.
 
 여기서는 이렇게 움직입니다
   프로그램에 자기 창이 없습니다. 웹 브라우저에 화면을 열고, 그 화면의 요청에
-  이 컴퓨터 안에서만(주소 127.0.0.1) 답합니다. 인터넷에는 접속하지 않습니다.
-  브라우저의 탭을 닫으면 프로그램도 꺼집니다.
+  이 컴퓨터 안에서만(주소 127.0.0.1) 답합니다. 브라우저의 탭을 닫으면 프로그램도
+  꺼집니다.
+
+새 판
+  켤 때 깃허브의 이 프로그램 페이지에 새 판이 있는지 묻습니다. 있으면 바뀐 점과
+  함께 단추가 나오고, 누르면 새 판을 받아 확인한 다음 새 판으로 바꿔 켭니다.
+  인터넷은 이 일에만 씁니다. 세이브 내용이나 개인 정보는 보내지 않으며, 확인은
+  환경 설정에서 끌 수 있습니다.
 
 켜기
   설치하지 않고:        ./StellarisStrategyTracker

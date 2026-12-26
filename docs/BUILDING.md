@@ -71,8 +71,18 @@ To try a change quickly on Linux: `dotnet publish desk/desk.csproj -c Release -r
 - `tests/harness` runs the program's own request handling behind a small local server on Linux, so the page can be tried in Chrome as it runs in the window. `tests/desk.js` tries the Linux edition itself in Chrome, Firefox and WebKitGTK. See `tests/README.md`.
 - A table wider than its panel gets its column headers turned upright by `fit()` in `src/app.js`. The headers are measured lying flat and then rotated as a whole, because upright writing (`writing-mode`) does not come out the same in every browser.
 
+## How the program updates itself
+
+`app/Fresh.cs` does the looking, downloading and checking for all editions, `src/fresh.js` is the button and the window, and the last step is each edition's own (`IShell.Renew`): `app/MainForm.cs` starts the downloaded setup with `/S /UPDATE` and closes, `desk/Desk.cs` unpacks the new version, sees whether it starts, runs its `install.sh` or puts it in place of the running file, and starts it. On macOS, and for a copy of the Windows program that no setup installed, the button opens the release page.
+
+A file is only used when the signature of `update.json` fits the public key in `Key` in `app/Fresh.cs` and the file has the size and SHA-256 named there. The private key is not in this repository. A fork makes its own (`openssl genrsa -out key.pem 3072`), puts the output of `python3 tools/release.py --key key.pem` into `Key` and its own address into `Site`. With an empty `Key` no file passes the check. Whoever loses the key can no longer reach the programs that are already installed, so keep a copy in a safe place.
+
+`dotnet build -p:Trial=1` makes a program that takes the address and the key from `TRIAL_SITE` and `TRIAL_KEY` instead, for the tests (see `tests/README.md`). Never publish such a build.
+
 ## Releasing
 
 1. Set `VERSION` and `BUILT` in `build.py`, `<Version>` in `app/StellarisStrategyTracker.csproj` and in `desk/desk.csproj`, the version in `app/app.manifest`, and add the news to `NEWS` in `src/settings.js` and to `CHANGELOG.md`.
 2. Check `GITHUB` and `LINKS` in `build.py`: the addresses of the download page, the issue page and the Workshop page. Buttons for empty addresses stay away. A fork should put its own addresses there, and the program opens only addresses that start with one of the two in `Links` in `app/Host.cs`.
-3. Build the four parts, try the setup on a clean Windows and the Linux download in at least one browser, and publish the four files with their SHA-256. Say in the release notes which editions were tried on a real computer of their kind; so far the macOS edition was not.
+3. Build the four parts, try the setup on a clean Windows and the Linux download in at least one browser.
+4. Make the file the installed programs look at: `python3 tools/release.py <folder with the four files> <private key.pem>` writes `update.json` with the version, what is new in every language, and the name, size and SHA-256 of each file, all signed.
+5. Publish the four files and `update.json` together in one release with their SHA-256, and mark it as the latest. The programs read `releases/latest/download/update.json`; a release without that file is never offered to anybody. Say in the release notes which editions were tried on a real computer of their kind; so far the macOS edition was not.

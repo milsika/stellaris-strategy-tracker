@@ -1,5 +1,14 @@
 # Changes
 
+## 1.13.0
+
+- The program tells you about new versions. At the start, and every twelve hours while it stays open, it asks the release page on GitHub whether there is one. If so, a button at the top shows its number, and pressing it shows what has changed.
+- On Windows and Linux one click updates the program: it downloads the new version, checks its size, its SHA-256 and a signature made with a key only the author has, installs it without questions and starts again. Records, notes and settings stay as they are. On macOS the button opens the download page.
+- The settings have a line for it: turn the check off, look right now, or bring back a version you chose to skip.
+- This is the only thing the program uses the internet for. It sends nothing about you or your saves. Until now it never connected at all.
+- The setup for Windows can be run over a program that is still open when the program itself asks for it: it waits for the window to close, keeps shortcuts you removed away, and starts the program again.
+- Fixed: in German, French, Portuguese and Russian the buttons at the top ran out of a narrow window. The line now makes room step by step: the title goes first, then the spaces and letters get smaller.
+
 ## 1.12.0
 
 - A new page "Threats" for the crises of the mid and end game and for awakened empires. Before anything has turned up it shows the years from which a crisis can come and how ready you are, beside the average of the galaxy. Once one is there: its size and how it changed over your records, how many jumps it is away and which of your systems it reaches first, your strength and that of your friends, the community and everybody beside it, what each empire lost to it, which weapons work against its ships and what its own weapons are. The type of the end-game crisis stays hidden until you ask for it.

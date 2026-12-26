@@ -6,7 +6,7 @@ A program that reads your Stellaris saves and shows them as a galaxy map, tables
 
 ![The overview next to the galaxy map](docs/images/en_1_overview.jpg)
 
-It is a separate program, not a mod. It only reads save files and never changes them, and it never connects to the internet.
+It is a separate program, not a mod. It only reads save files and never changes them. It connects to the internet for one thing only: asking this page on GitHub whether there is a new version, and downloading it when you press the button. Only the name and version of the program go along, nothing about you or your saves, and the check can be turned off in the settings.
 
 ## Download
 
@@ -24,6 +24,10 @@ Get the file for your system from the [Releases](../../releases/latest) page.
 Stellaris has to be installed on the same computer. Names of technologies, buildings, traits and the like are read from your own copy of the game and from your mods; the program carries none of the game's texts. Installations from Steam, GOG, Epic and the Microsoft Store are found automatically, and you can point to the folder yourself if yours is not.
 
 None of the files is code-signed. You can compare a file's SHA-256 with the value on the release page before you run it.
+
+### New versions
+
+From 1.13.0 on, the program looks for a new version when it starts and shows a button with what has changed. On Windows and Linux one click downloads the new version, checks that it really comes from here (every update carries a signature the program verifies) and restarts into it; your records and settings stay. On macOS the button opens the download page. Under "Settings" you can turn the check off, or look right now. Versions before 1.13.0 have to be updated by hand once.
 
 ### Windows
 

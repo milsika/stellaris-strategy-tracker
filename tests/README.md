@@ -23,6 +23,8 @@ Environment variables of the harness: `UI` is the language of the stand-in Windo
 
 `perils.js` does the same for a crisis, a cosmic storm on its way, creatures of space, an excavation, astral rifts, relics and the game's timeline: `node tests/perils.js`.
 
+`fresh.js` tries the search for new versions against a release page of its own on this computer, signed with a key it makes for the occasion: `node tests/fresh.js`. It covers the search, the download, files that were changed, cut off or signed by somebody else, and the button, the window and the settings of the page. It needs openssl and the harness.
+
 The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes the stand-in Windows speak that language.
 
 ## The Linux and macOS editions
@@ -30,8 +32,9 @@ The page of another language opens with `Q="?lang=de"` in `nt.js`; `UI=de` makes
 - `desk.js` starts the published program of `desk/` on a stand-in home folder, opens the address it prints in a browser and runs a steps file: `node tests/desk.js <home folder> <steps.js> [chrome|firefox|webkit]`. `webkit` is WebKitGTK's MiniBrowser with WebKitWebDriver, which shares its engine with Safari and needs a display (Xvfb will do). `BIN` names the program file, `CHROME`, `FIREFOX`, `MINIBROWSER` and `WEBKITDRIVER` the browsers, `SHOTS` the folder for pictures.
 - `desk_basics.js` covers what only this edition does: the key, one tab at a time, stopping together with the tab, and the desktop's helpers. Run it once with `PICK=<home>/extra` (a folder dialog that answers with that folder) and once with `NODIALOG=1` (no dialog, the page asks for the folder).
 - `desk_selfcheck.js` runs the same self-check as on Windows in that edition's page.
+- `desk_renew.js` lets the Linux program replace itself by a newer one and waits for its page to come back, once for an installed copy and once for one that was only unpacked: `node tests/desk_renew.js <program> <newer program>`. Both are published with `-p:Trial=1`, the newer one with `-p:Version=1.14.0` as well.
 - `macapp.py` looks over a macOS app made by `desk/pack.py` without a Mac: `python3 tests/macapp.py "<...>/Stellaris Strategy Tracker.app"`. It checks the program file, its signature and the sealed files. It cannot tell whether the app starts.
 
 ## What counts
 
-On Windows itself, `StellarisStrategyTracker.exe --check <folder>` is the test that counts: it uses the real window and the saves of that computer. The macOS edition has not been started on a Mac at all; everything above about it was done on Linux.
+On Windows itself, `StellarisStrategyTracker.exe --check <folder>` is the test that counts: it uses the real window and the saves of that computer. The update is tried there by hand with two setups built with `-p:Trial=1`. The macOS edition has not been started on a Mac at all; everything above about it was done on Linux.

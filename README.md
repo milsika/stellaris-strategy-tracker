@@ -55,7 +55,7 @@ The `README.txt` inside the Linux and macOS downloads has the details, in Englis
 - **Military strength compared**: the total power of every empire split into fleets, defenses, assault armies and defense armies, and the number of ships by class from corvettes to titans, colossi and juggernauts, including the classes of mods such as Tactical Ship Classes and NSC3.
 - **Every empire in detail**: economy and budget, planets and sectors, population and rights, leaders with their history, research, construction, military, diplomacy and federations.
 - **The Galactic Community**: what every resolution in force and every proposal does, in words, the sum of all resolutions in force, and who votes for and against what. Policies, edicts, ascension perks, traditions and civics show their effects when you point at them.
-- **The Lively series of mods**: for saves played with [Lively Space](https://steamcommunity.com/sharedfiles/filedetails/?id=3854726731), the governments, social tension and civilian economy of the planets, garrison fleets, reserves and policies, each compared across all empires.
+- **The Lively series of mods**: for saves played with [Lively Space](https://steamcommunity.com/sharedfiles/filedetails/?id=3854726731), the governments, social tension and civilian economy of the planets, garrison fleets, reserves and policies; with [Lively Politics](https://steamcommunity.com/sharedfiles/filedetails/?id=3863333128), the diplomatic credit, Galactic Games and common works of the Galactic Community. Each is compared across all empires.
 - **Threats**: the crises of the mid and end game and awakened empires, with their size and trend, the way to your borders, your strength beside theirs, what each empire lost and which weapons work against them. Before one appears, how ready you are.
 - **Cosmic storms**: the area, path and effects of every storm, when it reaches and leaves your systems, and the same on the map.
 - **Space fauna and drones**: Tiyanki, amoebas, crystalline entities, voidworms, cutholoids, void clouds, ancient mining drones and others, with the strength and place of every group.
@@ -76,6 +76,7 @@ While the program stays open during play, it records every new autosave and can 
 | ![Every empire, side by side](docs/images/feature_3_rankings.jpg) | ![What every resolution really does](docs/images/feature_4_resolutions.jpg) |
 | ![Made for the Lively series](docs/images/feature_5_lively_series.jpg) | ![Any empire in detail](docs/images/feature_6_empires.jpg) |
 | ![Read the war before you fight it](docs/images/feature_7_wars.jpg) | ![Hand the situation to an AI](docs/images/feature_8_ai_prompt.jpg) |
+| ![See the storm coming](docs/images/feature_9_storms_and_threats.jpg) | ![What else is out there](docs/images/feature_9b_fauna_digs_relics.jpg) |
 
 ## Languages
 

@@ -1,6 +1,7 @@
 ; Stellaris Strategy Tracker setup, for the current user only, no administrator prompt. Up to version 1.6 the folders, the registry key and the exe carried the earlier name, Save Atlas:
 ; such a version is taken away here, and its records stay where they are (the program copies them over at its first start).
-; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.12.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
+; The program itself starts a newer setup with /S /UPDATE (app/Fresh.cs): it then waits until the program has closed, leaves out shortcuts the player took away, and starts the program again, whatever came of it.
+; Build: makensis -INPUTCHARSET UTF8 -DVERSION=1.13.0 -DBIN=<folder with StellarisStrategyTracker.exe> -DOUT=<setup.exe> [-DURL=<page of the program>] setup.nsi
 Unicode true
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
@@ -81,6 +82,16 @@ LangString T_NOWRITE ${LANG_KOREAN} "파일을 쓰지 못했습니다. 다른 �
 LangString T_RECORDS ${LANG_ENGLISH} "Delete the records, notes and settings you collected as well?$\r$\n$\r$\n[No] keeps them, so a later installation continues where you left off."
 LangString T_RECORDS ${LANG_KOREAN} "쌓아 둔 기록과 메모, 설정도 함께 지울까요?$\r$\n$\r$\n[아니요]를 누르면 남겨 두므로, 나중에 다시 설치했을 때 이어서 쓸 수 있습니다."
 
+Var Update ; 1: started by the program itself
+!macro LEAVE CODE ; a setup that cannot go on; the player who asked the program for the new version gets the program back
+  SetErrorLevel ${CODE}
+  ${If} $Update == 1
+  ${AndIf} ${FileExists} "$INSTDIR\${HOST}"
+    Exec '"$INSTDIR\${HOST}"'
+  ${EndIf}
+  Quit
+!macroend
+
 ; the program file cannot be opened for writing while the program runs: ask to close it, never end it by force
 !macro WAITCLOSED UN
 Function ${UN}WaitClosed ; on the stack: the file name, then the folder
@@ -88,6 +99,7 @@ Function ${UN}WaitClosed ; on the stack: the file name, then the folder
   Exch
   Exch $R7
   ${If} ${FileExists} "$R1\$R7"
+    StrCpy $R8 0
     ${Do}
       ClearErrors
       FileOpen $R0 "$R1\$R7" a
@@ -95,9 +107,15 @@ Function ${UN}WaitClosed ; on the stack: the file name, then the folder
         FileClose $R0
         ${ExitDo}
       ${EndIf}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(T_OPEN)" /SD IDCANCEL IDRETRY +3
-      SetErrorLevel 2
-      Quit
+      ${If} $Update == 1
+      ${AndIf} $R8 < 240 ; a minute
+        IntOp $R8 $R8 + 1
+        Sleep 250
+        ${Continue}
+      ${EndIf}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(T_OPEN)" /SD IDCANCEL IDRETRY again
+      !insertmacro LEAVE 2
+      again:
     ${Loop}
   ${EndIf}
   Pop $R7
@@ -120,6 +138,12 @@ Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "$(T_64)" /SD IDOK
     Quit
+  ${EndIf}
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $Update 1
   ${EndIf}
 FunctionEnd
 
@@ -161,9 +185,9 @@ Section
     CopyFiles /SILENT "$R2\Uninstall SaveAtlas.exe" "$PLUGINSDIR\old.exe"
     ExecWait '"$PLUGINSDIR\old.exe" /S /KEEP_APP_DATA _?=$R2' $R0
     ${If} ${FileExists} "$R2\resources\app.asar"
-      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(T_STUCK)" /SD IDOK IDOK +3
-      SetErrorLevel 3
-      Quit
+      MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "$(T_STUCK)" /SD IDOK IDOK beside
+      !insertmacro LEAVE 3
+      beside:
     ${EndIf}
   ${EndIf}
 
@@ -208,18 +232,33 @@ Section
   WriteUninstaller "$INSTDIR\uninstall.exe"
   ${If} ${Errors}
     MessageBox MB_OK|MB_ICONSTOP "$(T_NOWRITE)" /SD IDOK
-    SetErrorLevel 4
-    Quit
+    !insertmacro LEAVE 4
   ${EndIf}
-  ; one shortcut, in the language of this setup
+  ; one shortcut, in the language of this setup. An update brings back none that the player took away
+  StrCpy $R3 1
+  StrCpy $R4 1
+  ${If} $Update == 1
+  ${AndIfNot} ${FileExists} "$SMPROGRAMS\${KO}.lnk"
+  ${AndIfNot} ${FileExists} "$SMPROGRAMS\${EN}.lnk"
+    StrCpy $R3 0
+  ${EndIf}
+  ${If} $Update == 1
+  ${AndIfNot} ${FileExists} "$DESKTOP\${KO}.lnk"
+  ${AndIfNot} ${FileExists} "$DESKTOP\${EN}.lnk"
+    StrCpy $R4 0
+  ${EndIf}
   Delete "$SMPROGRAMS\${WAS}.lnk"
   Delete "$DESKTOP\${WAS}.lnk"
   Delete "$SMPROGRAMS\${KO}.lnk"
   Delete "$DESKTOP\${KO}.lnk"
   Delete "$SMPROGRAMS\${EN}.lnk"
   Delete "$DESKTOP\${EN}.lnk"
-  CreateShortcut "$SMPROGRAMS\$(T_NAME).lnk" "$INSTDIR\${HOST}"
-  CreateShortcut "$DESKTOP\$(T_NAME).lnk" "$INSTDIR\${HOST}"
+  ${If} $R3 == 1
+    CreateShortcut "$SMPROGRAMS\$(T_NAME).lnk" "$INSTDIR\${HOST}"
+  ${EndIf}
+  ${If} $R4 == 1
+    CreateShortcut "$DESKTOP\$(T_NAME).lnk" "$INSTDIR\${HOST}"
+  ${EndIf}
 
   WriteRegStr HKCU "${KEY}" "DisplayName" "$(T_NAME)"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
@@ -235,6 +274,9 @@ Section
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $R0 $R1 $R2
   WriteRegDWORD HKCU "${KEY}" "EstimatedSize" $R0
+  ${If} $Update == 1
+    Exec '"$INSTDIR\${HOST}"'
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"
@@ -264,6 +306,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${EN}.lnk"
   Delete "$DESKTOP\${EN}.lnk"
   RMDir /r "$LOCALAPPDATA\Stellaris Strategy Tracker\WebView2" ; the browser's own cache
+  RMDir /r "$LOCALAPPDATA\Stellaris Strategy Tracker\update" ; a newer version that was fetched and not used
   RMDir "$LOCALAPPDATA\Stellaris Strategy Tracker"
   DeleteRegKey HKCU "${KEY}"
   ; the records are the player's own work: they go only when the player says so, and never in a silent run

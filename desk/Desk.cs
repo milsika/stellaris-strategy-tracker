@@ -1,5 +1,5 @@
 // The program for Linux and macOS. It has no window of its own: it shows the page in the browser and answers it from a small server
-// that listens only on this computer (127.0.0.1) and only to a page that knows this installation's key. Nothing goes to the network.
+// that listens only on this computer (127.0.0.1) and only to a page that knows this installation's key. Nothing of the player goes to the network; the only thing asked there is whether a newer version is out (app/Fresh.cs).
 // Everything about saves, names and records is the same code as in the Windows program (app/Host.cs and what it uses).
 using System; using System.Collections.Concurrent; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.IO.Compression; using System.Linq; using System.Net; using System.Net.Http; using System.Reflection; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions; using System.Threading; using System.Threading.Tasks;
 
@@ -18,7 +18,7 @@ static class Desk {
         if (args.Contains("--help") || args.Contains("-h")) { Console.WriteLine(Name + " " + Version() + "\n\n  (no option)    start, and show the page in the browser\n  --no-browser   start and print the address instead of opening a browser\n  --quit         stop the program if it is running\n  --version      print the version"); return 0; }
         bool quit = args.Contains("--quit"), mute = args.Contains("--no-browser");
         try {
-            env = Where(); Directory.CreateDirectory(env.Data, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); key = Key(Path.Combine(env.Data, "key")); set = new Settings(env.Data, env.Lang);
+            env = Where(); env.Kind = (Mac ? "macos-" : "linux-") + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(); env.Fetch = Path.Combine(env.Data, "update"); Directory.CreateDirectory(env.Data, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); key = Key(Path.Combine(env.Data, "key")); set = new Settings(env.Data, env.Lang);
             foreach (var p in Ports) {
                 var there = Ask(p, "/__who", false); if (there == null) continue; // nothing of ours on this address
                 if (quit) return Ask(p, "/__quit", true) != null ? 0 : 1;
@@ -175,6 +175,20 @@ static class Desk {
         public double Zoom(int step) { return 1; } public void FullScreen() { } public void Retitle() { } // the browser's own business
         public void OpenFolder(string path) { Task.Run(() => Open(path)); }
         public void OpenLink(string url) { Task.Run(() => Open(url)); }
+
+        // A newer version takes this one's place. The copy install.sh made is replaced by the install.sh of the new version, so menu entry and icon come along; a copy the player unpacked
+        // somewhere is replaced where it lies. Either way the new program sends this one away and waits for the page, which finds it at the same address. On macOS this was never tried on a Mac, so there the player does it.
+        static string Mine { get { return Environment.ProcessPath ?? ""; } }
+        public bool CanRenew { get {
+            if (Mac || Path.GetFileName(Mine) != "StellarisStrategyTracker") return false; try { var t = Path.Combine(Path.GetDirectoryName(Mine), ".write-" + Environment.ProcessId); using (File.Create(t, 1, FileOptions.DeleteOnClose)) return true; } catch (Exception) { return false; }
+        } }
+        public void Renew(string file) {
+            var to = Path.Combine(env.Fetch, "new"); if (Directory.Exists(to)) Directory.Delete(to, true); Directory.CreateDirectory(to); using (var f = File.OpenRead(file)) using (var z = new GZipStream(f, CompressionMode.Decompress)) System.Formats.Tar.TarFile.ExtractToDirectory(z, to, true);
+            var dir = Directory.GetDirectories(to).Single(); string t, e; if (Run(Path.Combine(dir, "StellarisStrategyTracker"), new[] { "--version" }, 20000, out t, out e) != 0 || !t.StartsWith(Name + " ", StringComparison.Ordinal)) throw new IOException("the new version does not start here");
+            const string Swap = "trap '' HUP; exec </dev/null >/dev/null 2>&1; "; bool installed = Mine == Path.Combine(env.Home, ".local", "lib", Who, "StellarisStrategyTracker");
+            var i = new ProcessStartInfo("sh") { UseShellExecute = false }; foreach (var a in new[] { "-c", Swap + (installed ? "sh \"$1/install.sh\"" : "cp -f \"$1/StellarisStrategyTracker\" \"$2.new\" && chmod 755 \"$2.new\" && mv -f \"$2.new\" \"$2\"") + "; exec \"$2\" --no-browser", "sh", dir, Mine }) i.ArgumentList.Add(a);
+            using (Process.Start(i)) { }
+        }
 
         public Task<string> PickFolder(string title) {
             return Task.Run(() => {

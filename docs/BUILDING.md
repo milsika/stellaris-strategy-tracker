@@ -42,7 +42,7 @@ The result is in `app/bin/Release/net48/`: `StellarisStrategyTracker.exe`, its `
 ## 3. The setup
 
 ```
-makensis -INPUTCHARSET UTF8 -DVERSION=1.12.0 -DBIN=<full path of app/bin/Release/net48> -DOUT=<full path of the setup exe to make> setup/setup.nsi
+makensis -INPUTCHARSET UTF8 -DVERSION=1.13.0 -DBIN=<full path of app/bin/Release/net48> -DOUT=<full path of the setup exe to make> setup/setup.nsi
 ```
 
 Add `-DURL=<page of the program>` to have that address shown in the Windows list of installed apps. On Linux, set `LANG=C.UTF-8` for makensis.

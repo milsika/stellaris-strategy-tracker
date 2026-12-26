@@ -213,3 +213,4 @@ tr.gap td{padding-top:12px;border-bottom:0}.storm{color:#ffb98f}#card .storm .sw
 .evs.tl li{grid-template-columns:var(--evd,96px) 1fr}html.lat .evs.tl li{grid-template-columns:var(--evd,124px) 1fr}
 .st.wpn td:first-child{width:auto;white-space:normal}html.lat dl.fit{grid-template-columns:fit-content(170px) 1fr}@container pane (max-width:639px){#pane .tight.few td:first-child{max-width:170px}html.lat #pane .tight.few td:first-child{max-width:190px}}
 html.lat .rft td:first-child{min-width:92px}
+html.lat #pane table:has(tr[data-fak]) th{overflow-wrap:normal;word-break:normal;hyphens:none}html.lat tr[data-fak] td:last-child{min-width:84px;hyphens:none}html.lat #pane tr[data-fak] td:first-child :is(.sm,button){white-space:normal}

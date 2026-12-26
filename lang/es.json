@@ -3777,7 +3777,7 @@
  "우리와의 거리": "Distancia hasta nosotros",
  "이 나라와의 거리": "Distancia hasta este imperio",
  "<span class=\"neg\">위기 세력</span>": "<span class=\"neg\">Crisis</span>",
- "<div class=\"mut sm\">둥지와 기지 {0}</div>": "<div class=\"mut sm\">Nidos y bases: {0}</div>",
+ "둥지와 기지 {0}": "Nidos y bases: {0}",
  "<b>영토 안 {0}곳</b>": "<b>{0#sistema#sistemas} dentro del territorio</b>",
  "항로 {0}번": "{0#salto#saltos}",
  "<h3>{0}</h3><p>{1}</p><p><button class=\"link\" data-fafit=\"1\">지도에서 모두 보기</button></p>\n      <table class=\"lft fk st\"><thead><tr><th>무리</th><th class=\"n\">전투력</th><th>위치</th><th>영토</th></tr></thead><tbody>{2}</tbody></table>{3}": "<h3>{0}</h3><p>{1}</p><p><button class=\"link\" data-fafit=\"1\">Ver todo en el mapa</button></p>\n      <table class=\"lft fk st\"><thead><tr><th>Grupos</th><th class=\"n\">Potencia</th><th>Ubicación</th><th>Territorio</th></tr></thead><tbody>{2}</tbody></table>{3}",

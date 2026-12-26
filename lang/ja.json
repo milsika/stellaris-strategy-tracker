@@ -3777,7 +3777,7 @@
  "우리와의 거리": "自国との距離",
  "이 나라와의 거리": "この国との距離",
  "<span class=\"neg\">위기 세력</span>": "<span class=\"neg\">危機</span>",
- "<div class=\"mut sm\">둥지와 기지 {0}</div>": "<div class=\"mut sm\">巣と基地 {0}</div>",
+ "둥지와 기지 {0}": "巣と基地 {0}",
  "<b>영토 안 {0}곳</b>": "<b>領土内 {0} 星系</b>",
  "항로 {0}번": "{0} ジャンプ",
  "<h3>{0}</h3><p>{1}</p><p><button class=\"link\" data-fafit=\"1\">지도에서 모두 보기</button></p>\n      <table class=\"lft fk st\"><thead><tr><th>무리</th><th class=\"n\">전투력</th><th>위치</th><th>영토</th></tr></thead><tbody>{2}</tbody></table>{3}": "<h3>{0}</h3><p>{1}</p><p><button class=\"link\" data-fafit=\"1\">地図ですべて見る</button></p>\n      <table class=\"lft fk st\"><thead><tr><th>群れ</th><th class=\"n\">戦力</th><th>場所</th><th>領土</th></tr></thead><tbody>{2}</tbody></table>{3}",
